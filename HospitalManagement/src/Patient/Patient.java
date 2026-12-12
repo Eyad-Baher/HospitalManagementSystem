@@ -45,6 +45,25 @@ public class Patient {
         
         PatientFileManager.createDir(patientId);
     }
+    
+        public Patient(String patientID,String patientName, String patientPhone, String patientAddress, int patientDay, int patientMonth, int patientYear, EmergencyContact patientEmergencyContact) {
+       
+        patientId = patientID;
+        patientCount++;
+        
+        this.patientName = patientName;
+        this.patientPhone = patientPhone;
+        this.patientAddress = patientAddress;
+        this.patientDay = patientDay;
+        this.patientMonth = patientMonth;
+        this.patientYear = patientYear;
+        
+        patientAge = calcPatientAge();
+        
+        this.patientEmergencyContact = patientEmergencyContact;
+        
+        PatientFileManager.createDir(patientId);
+    }
 
     public static int getPatientCount() {
         return patientCount;

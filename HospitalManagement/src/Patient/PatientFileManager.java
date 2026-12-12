@@ -35,12 +35,34 @@ public class PatientFileManager {
                 + patient.getPatientMonth() + ","
                 + patient.getPatientYear() + ","
                 + patient.getPatientAge() + ","
-                + patient.getPatientEmergencyContact().getContactname()+ ","
+                + patient.getPatientEmergencyContact().getContactname() + ","
                 + patient.getPatientEmergencyContact().getContactNumber();
+    }
+
+    public static boolean saveAllPatients() {
+        Path patientDataPath = Path.of("Patients", "PatientsData.csv");
+
+        try {
+            BufferedWriter fWriter = Files.newBufferedWriter(patientDataPath);
+
+            for (Patient p : PatientManager.getPatients()) {
+                fWriter.write(toCSV(p));
+                fWriter.newLine();
+
+            }
+            fWriter.close();
+            return true;
+
+        } catch (IOException ex) {
+            System.getLogger(PatientFileManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            return false;
+        }
+
     }
 
     public static void loadPatientDetails() {
         Path patientDataPath = Path.of("Patients", "PatientsData.csv");
+        String[] idDetails = null;
         try {
             BufferedReader fReader = Files.newBufferedReader(patientDataPath);
             String line;
@@ -48,8 +70,13 @@ public class PatientFileManager {
 
                 Patient p = parseDetails(line);
                 PatientManager.addPatient(p);
+                idDetails = p.getPatientId().split("-");
 
             }
+            if (idDetails != null) {
+                updatePatientCount(idDetails[1]);
+            }
+
         } catch (IOException ex) {
             System.getLogger(PatientFileManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
@@ -86,9 +113,17 @@ public class PatientFileManager {
                 .setPatientYear(patientYear)
                 .setPatientAge(patientAge)
                 .setPatientEmergencyContact(patientEmergencyContact)
-                .build();
+                .buildoldPatient();
 
         return p;
+
+    }
+    
+
+    private static void updatePatientCount(String patientNum) {
+
+        int patientCount = Integer.parseInt(patientNum);
+        Patient.setPatientCount(++patientCount);
 
     }
 

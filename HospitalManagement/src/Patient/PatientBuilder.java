@@ -66,9 +66,14 @@ public class PatientBuilder {
         this.patientEmergencyContact = patientEmergencyContact;
         return this;
     }
-    
-    public Patient build(){
-        return new Patient(patientName, patientPhone, patientAddress, patientDay, patientMonth, patientYear, patientEmergencyContact);
+
+    public Patient buildoldPatient() {
+        return new Patient(patientId, patientName, patientPhone, patientAddress, patientDay, patientMonth, patientYear, patientEmergencyContact);
+    }
+
+    public Patient buildnewPatient() {
+        return new Patient( patientName, patientPhone, patientAddress, patientDay, patientMonth, patientYear, patientEmergencyContact);
+
     }
 
 }
