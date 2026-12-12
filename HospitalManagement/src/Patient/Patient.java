@@ -155,7 +155,7 @@ public class Patient {
     }
     
     
-    private String generatePatientID()
+    public static String generatePatientID()
     {
         return "P-"+patientCount;
     }
