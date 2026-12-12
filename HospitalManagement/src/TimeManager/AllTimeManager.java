@@ -19,4 +19,9 @@ public class AllTimeManager {
         return today.getYear();
     }
 
+    
+    public static boolean isLeapYear(int year)
+    {
+        return java.time.Year.isLeap(year);
+    }
 }

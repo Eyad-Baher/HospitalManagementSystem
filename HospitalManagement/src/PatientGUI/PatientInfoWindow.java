@@ -6,6 +6,7 @@ package PatientGUI;
 
 import Patient.*;
 import TimeManager.AllTimeManager;
+import java.util.concurrent.TimeUnit;
 
 /**
  *
@@ -27,7 +28,7 @@ public class PatientInfoWindow extends javax.swing.JFrame {
 
         monthComboBox.removeAllItems();
         monthComboBox.addItem("January");
-        monthComboBox.addItem("Febraury");
+        monthComboBox.addItem("February");
         monthComboBox.addItem("March");
         monthComboBox.addItem("April");
         monthComboBox.addItem("May");
@@ -40,20 +41,22 @@ public class PatientInfoWindow extends javax.swing.JFrame {
         monthComboBox.addItem("December");
 
         dayComboBox.removeAllItems();
+
         for (int i = 1; i <= 31; i++) {
             if ((monthComboBox.getSelectedItem().equals("September") || monthComboBox.getSelectedItem().equals("April") || monthComboBox.getSelectedItem().equals("June") || monthComboBox.getSelectedItem().equals("November")) && i > 30) {
                 break;
             } else if (monthComboBox.getSelectedItem().equals("February")) {
                 int year = Integer.parseInt(String.valueOf(yearComboBox.getSelectedItem()));
-                if (year % 4 == 0 && i > 29) {
+                if (AllTimeManager.isLeapYear(year) && i > 29) {
                     break;
-                } else if (i > 28 && year % 4 != 0) {
+                } else if (i > 28 && !AllTimeManager.isLeapYear(year)) {
                     break;
 
                 }
             }
             dayComboBox.addItem(String.valueOf(i));
         }
+
     }
 
     /**
@@ -143,9 +146,11 @@ public class PatientInfoWindow extends javax.swing.JFrame {
 
         dayComboBox.setFont(new java.awt.Font("Arial", 0, 24)); // NOI18N
         dayComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        dayComboBox.addActionListener(this::dayComboBoxActionPerformed);
 
         monthComboBox.setFont(new java.awt.Font("Arial", 0, 24)); // NOI18N
         monthComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        monthComboBox.addActionListener(this::monthComboBoxActionPerformed);
 
         slashLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
         slashLabel1.setText("/");
@@ -188,7 +193,7 @@ public class PatientInfoWindow extends javax.swing.JFrame {
                             .addComponent(phoneNumberField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(adressField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(ageField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(215, 215, 215))
+                        .addGap(212, 212, 212))
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(phoneNumberLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -312,6 +317,8 @@ public class PatientInfoWindow extends javax.swing.JFrame {
 
     private void yearComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_yearComboBoxActionPerformed
         // TODO add your handling code here:
+
+        updateDays();
     }//GEN-LAST:event_yearComboBoxActionPerformed
 
     private void emergencyContactNumberFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emergencyContactNumberFieldActionPerformed
@@ -321,6 +328,48 @@ public class PatientInfoWindow extends javax.swing.JFrame {
     private void emergencyContactNameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emergencyContactNameFieldActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_emergencyContactNameFieldActionPerformed
+
+    private void monthComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_monthComboBoxActionPerformed
+        // TODO add your handling code here:
+
+        updateDays();
+
+    }//GEN-LAST:event_monthComboBoxActionPerformed
+
+    private void dayComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dayComboBoxActionPerformed
+        // TODO add your handling code here:
+
+
+    }//GEN-LAST:event_dayComboBoxActionPerformed
+
+    private void updateDays() {
+
+        if (monthComboBox.getSelectedItem() == null) {
+            return;
+        }
+        int oldDay = dayComboBox.getSelectedIndex();
+        dayComboBox.removeAllItems();
+
+        for (int i = 1; i <= 31; i++) {
+            if ((monthComboBox.getSelectedItem().equals("September") || monthComboBox.getSelectedItem().equals("April") || monthComboBox.getSelectedItem().equals("June") || monthComboBox.getSelectedItem().equals("November")) && i > 30) {
+                break;
+            } else if (monthComboBox.getSelectedItem().equals("February")) {
+                int year = Integer.parseInt(String.valueOf(yearComboBox.getSelectedItem()));
+                if (year % 4 == 0 && i > 29) {
+                    break;
+                } else if (i > 28 && year % 4 != 0) {
+                    break;
+
+                }
+            }
+            dayComboBox.addItem(String.valueOf(i));
+        }
+
+        if (oldDay >= 0) {
+            dayComboBox.setSelectedIndex(Math.min(oldDay, dayComboBox.getItemCount() - 1));
+        }
+
+    }
 
     /**
      * @param args the command line arguments
