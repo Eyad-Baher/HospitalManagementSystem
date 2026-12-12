@@ -4,6 +4,8 @@
  */
 package AppointmentState;
 
+import Appointments.Appointment;
+
 /**
  *
  * @author HP
@@ -12,7 +14,13 @@ public class InProgressState extends State {
 
     @Override
     public String name() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return "IN_PROGRESS";
     }
-    
+
+    @Override
+    public boolean complete(Appointment a) {
+        a.setAppointmentStatus(new CompletedState());
+        return true;
+    }
+
 }

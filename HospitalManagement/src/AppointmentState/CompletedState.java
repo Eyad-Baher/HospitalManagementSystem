@@ -8,11 +8,13 @@ package AppointmentState;
  *
  * @author HP
  */
-public class CompletedState extends State{
+public class CompletedState extends State {
 
     @Override
     public String name() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return "COMPLETED";
     }
     
+    
+
 }

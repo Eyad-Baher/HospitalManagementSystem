@@ -4,15 +4,22 @@
  */
 package AppointmentState;
 
+import Appointments.Appointment;
+
 /**
  *
  * @author HP
  */
-public class NoShowState extends State{
+public class NoShowState extends State {
 
     @Override
     public String name() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return "NO_SHOW";
     }
-    
+
+    @Override
+    public boolean checkIn(Appointment a) {
+        a.setAppointmentStatus(new CheckedInState());
+        return true;
+    }
 }
