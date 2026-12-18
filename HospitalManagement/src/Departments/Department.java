@@ -9,5 +9,9 @@ package Departments;
  * @author HP
  */
 public class Department {
+
+    public String getDepartmentId() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
     
 }

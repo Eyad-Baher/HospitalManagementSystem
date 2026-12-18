@@ -4,9 +4,11 @@
  */
 package Appointments;
 
+import AppointmentState.*;
 import AppointmentState.State;
 import Departments.Department;
 import Doctors.Doctor;
+import Patient.Patient;
 
 /**
  *
@@ -14,6 +16,10 @@ import Doctors.Doctor;
  */
 public class Appointment {
     
+    private static int appointNumber;
+    private final String appointmentID;
+    private final String patientID;
+
     private State appointmentStatus;
     private Doctor appointmentDoctor;
     private Department appointmentDepDoctor;
@@ -22,10 +28,24 @@ public class Appointment {
     private int year;
     private int hour;
     private int minute;
-    
-    
 
-    public Appointment(State appointmentStatus, Doctor appointmentDoctor, Department appointmentDepDoctor, int day, int month, int year, int hour, int minute) {
+    public Appointment(String patientID, Doctor appointmentDoctor, Department appointmentDepDoctor, int day, int month, int year, int hour, int minute) {
+        this.patientID = patientID;
+        this.appointmentID = generateID();
+        appointNumber++;
+        this.appointmentStatus = new BookedState();
+        this.appointmentDoctor = appointmentDoctor;
+        this.appointmentDepDoctor = appointmentDepDoctor;
+        this.day = day;
+        this.month = month;
+        this.year = year;
+        this.hour = hour;
+        this.minute = minute;
+    }
+
+    public Appointment(String appointmentID, String patientID, State appointmentStatus, Doctor appointmentDoctor, Department appointmentDepDoctor, int day, int month, int year, int hour, int minute) {
+        this.appointmentID = appointmentID;
+        this.patientID = patientID;
         this.appointmentStatus = appointmentStatus;
         this.appointmentDoctor = appointmentDoctor;
         this.appointmentDepDoctor = appointmentDepDoctor;
@@ -36,15 +56,35 @@ public class Appointment {
         this.minute = minute;
     }
     
-    
-    public boolean reschedule(int newDay, int newMonth, int newYear, int newHour, int newMin)
+    public void startAppointment()
     {
+        appointmentStatus.start(this);
+    }
+    
+    public static int getAppointNumber() {
+        return appointNumber;
+    }
+
+    public String getAppointmentID() {
+        return appointmentID;
+    }
+
+    public String getPatientID() {
+        return patientID;
+    }
+    
+    private String generateID()
+    {
+        return "A-"+String.valueOf(appointNumber);
+    }
+
+    public boolean reschedule(int newDay, int newMonth, int newYear, int newHour, int newMin) {
         this.day = newDay;
         this.month = newMonth;
         this.year = newYear;
         this.hour = newHour;
         this.minute = newMin;
-        
+
         return true;
     }
 
@@ -103,11 +143,27 @@ public class Appointment {
     public void setMinute(int minute) {
         this.minute = minute;
     }
-    
-    
-    
-    
 
+    public boolean cancelAppointment() {
+
+        return appointmentStatus.cancel(this);
+    }
+
+    public boolean markNoShow()
+    {
+        return appointmentStatus.markNoShow(this);
+    }
+    
+    public boolean completeAppointment()
+    {
+        return appointmentStatus.complete(this);
+    }
+    
+    public boolean checkInAppointment()
+    {
+        return appointmentStatus.checkIn(this);
+    }
+    
     public State getAppointmentStatus() {
         return appointmentStatus;
     }
@@ -115,7 +171,5 @@ public class Appointment {
     public void setAppointmentStatus(State appointmentStatus) {
         this.appointmentStatus = appointmentStatus;
     }
-    
-    
-    
+
 }
