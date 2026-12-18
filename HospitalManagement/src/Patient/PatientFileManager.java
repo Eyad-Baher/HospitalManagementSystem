@@ -8,6 +8,7 @@ package Patient;
  *
  * @author HP
  */
+import Appointments.AppointmentFileManager;
 import Contacts.*;
 import java.io.*;
 import java.nio.file.*;
@@ -71,6 +72,7 @@ public class PatientFileManager {
 
                 Patient p = parseDetails(line);
                 PatientManager.addPatient(p);
+                AppointmentFileManager.loadPatientAppointments(p.getPatientId());
                 idDetails = p.getPatientId().split("-");
 
             }

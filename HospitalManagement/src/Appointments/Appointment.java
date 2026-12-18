@@ -15,8 +15,8 @@ import Patient.Patient;
  * @author HP
  */
 public class Appointment {
-    
-    private static int appointNumber;
+
+    private static int appointNumber = 0;
     private final String appointmentID;
     private final String patientID;
 
@@ -31,8 +31,6 @@ public class Appointment {
 
     public Appointment(String patientID, Doctor appointmentDoctor, Department appointmentDepDoctor, int day, int month, int year, int hour, int minute) {
         this.patientID = patientID;
-        this.appointmentID = generateID();
-        appointNumber++;
         this.appointmentStatus = new BookedState();
         this.appointmentDoctor = appointmentDoctor;
         this.appointmentDepDoctor = appointmentDepDoctor;
@@ -41,6 +39,7 @@ public class Appointment {
         this.year = year;
         this.hour = hour;
         this.minute = minute;
+        this.appointmentID = generateID();
     }
 
     public Appointment(String appointmentID, String patientID, State appointmentStatus, Doctor appointmentDoctor, Department appointmentDepDoctor, int day, int month, int year, int hour, int minute) {
@@ -55,12 +54,11 @@ public class Appointment {
         this.hour = hour;
         this.minute = minute;
     }
-    
-    public void startAppointment()
-    {
-        appointmentStatus.start(this);
+
+    public boolean startAppointment() {
+        return appointmentStatus.start(this);
     }
-    
+
     public static int getAppointNumber() {
         return appointNumber;
     }
@@ -72,10 +70,17 @@ public class Appointment {
     public String getPatientID() {
         return patientID;
     }
-    
-    private String generateID()
-    {
-        return "A-"+String.valueOf(appointNumber);
+
+    private String generateID() {
+        appointNumber++;
+        return "A-" + appointNumber + "-" + day + month + year;
+    }
+
+    public static void registerLoadedId(String id) {
+        int n = Integer.parseInt(id.split("-")[1]);
+        if (n > appointNumber) {
+            appointNumber = n;
+        }
     }
 
     public boolean reschedule(int newDay, int newMonth, int newYear, int newHour, int newMin) {
@@ -149,21 +154,18 @@ public class Appointment {
         return appointmentStatus.cancel(this);
     }
 
-    public boolean markNoShow()
-    {
+    public boolean markNoShow() {
         return appointmentStatus.markNoShow(this);
     }
-    
-    public boolean completeAppointment()
-    {
+
+    public boolean completeAppointment() {
         return appointmentStatus.complete(this);
     }
-    
-    public boolean checkInAppointment()
-    {
+
+    public boolean checkInAppointment() {
         return appointmentStatus.checkIn(this);
     }
-    
+
     public State getAppointmentStatus() {
         return appointmentStatus;
     }
