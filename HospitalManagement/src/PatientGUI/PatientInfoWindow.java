@@ -6,7 +6,6 @@ package PatientGUI;
 
 import Patient.*;
 import TimeManager.AllTimeManager;
-import java.util.concurrent.TimeUnit;
 
 /**
  *

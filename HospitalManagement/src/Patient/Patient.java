@@ -8,8 +8,10 @@ package Patient;
  *
  * @author HP
  */
+import Appointments.Appointment;
 import Contacts.*;
 import TimeManager.AllTimeManager;
+import java.util.ArrayList;
 
 public class Patient {
 
@@ -26,6 +28,17 @@ public class Patient {
     private int patientYear;
     private int patientAge;
     private EmergencyContact patientEmergencyContact;
+    
+    private ArrayList<Appointment> patientAppointments = new ArrayList<>();
+
+    public ArrayList<Appointment> getPatientAppointments() {
+        return patientAppointments;
+    }
+
+    public void setPatientAppointments(ArrayList<Appointment> patientAppointments) {
+        this.patientAppointments = patientAppointments;
+    }
+    
 
     public Patient(String patientFirstName,String patientLastName, String patientPhone, String patientAddress, int patientDay, int patientMonth, int patientYear, EmergencyContact patientEmergencyContact) {
 

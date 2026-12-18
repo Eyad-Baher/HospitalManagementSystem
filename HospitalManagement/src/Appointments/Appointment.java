@@ -22,6 +22,8 @@ public class Appointment {
     private int year;
     private int hour;
     private int minute;
+    
+    
 
     public Appointment(State appointmentStatus, Doctor appointmentDoctor, Department appointmentDepDoctor, int day, int month, int year, int hour, int minute) {
         this.appointmentStatus = appointmentStatus;
