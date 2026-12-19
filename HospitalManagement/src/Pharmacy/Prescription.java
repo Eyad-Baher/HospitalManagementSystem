@@ -71,4 +71,64 @@ public class Prescription {
             presStatus = "PENDING";
         }
     } 
+
+    public boolean reject(String reason) {
+        if (!presStatus.equals("PENDING") || reason == null || reason.isBlank()) {
+            return false;
+        }
+        presStatus = "REJECTED";
+        rejectionReason = reason.trim();
+        return true;
+    }
+
+    public void setPresStatus(String status, String reason) {
+        presStatus = status;
+        rejectionReason = reason;
+    }
+    
+    public static int getPresCount() {
+        return presCount;
+    }
+
+    public static void setPresCount(int presCount) {
+        Prescription.presCount = presCount;
+    }
+
+    public String getPresStatus() {
+        return presStatus;
+    }
+
+    public void setPresStatus(String presStatus) {
+        this.presStatus = presStatus;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
+    }
+
+    public String getPrescriptionId() {
+        return prescriptionId;
+    }
+
+    public String getPatientId() {
+        return patientId;
+    }
+
+    public String getDoctorId() {
+        return doctorId;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public ArrayList<PrescriptionItem> getItems() {
+        return items;
+    }
+    
+    
 }
