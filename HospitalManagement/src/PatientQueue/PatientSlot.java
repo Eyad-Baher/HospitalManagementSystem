@@ -6,6 +6,7 @@ package PatientQueue;
 
 import Appointments.Appointment;
 import Patient.Patient;
+import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -20,7 +21,7 @@ public class PatientSlot {
     private Appointment appointment;
 
     private final String patientSlotToken;
-    
+
     private boolean arrived;
     private boolean done;
     private boolean called;
@@ -32,6 +33,13 @@ public class PatientSlot {
     private int arriveNum;
     private int priority;
 
+    // lower priority number is served first; ties go to whoever arrived first
+    public static final Comparator<PatientSlot> ORDER
+            = Comparator.comparingInt(PatientSlot::getPriority)
+                    .thenComparingInt(PatientSlot::getArriveNum);
+
+
+
     public PatientSlot(Patient arrivedPatient, Appointment appointment, int arriveHour, int arriveMin, int priority) {
         this.arrivedPatient = arrivedPatient;
         this.appointment = appointment;
@@ -42,24 +50,19 @@ public class PatientSlot {
         this.arriveNum = counter.getAndIncrement();
         this.patientSlotToken = generateToken();
     }
-    
-    
-    private String generateToken()
-    {
-        return "Q-"+ arriveNum;
+
+    private String generateToken() {
+        return "Q-" + arriveNum;
     }
 
-    public void markUnanswered() 
-    {
-        this.notAnswered = true;
-        this.appointment.markNoShow();
+    public void markUnanswered() {
+
+        this.notAnswered = this.appointment.markNoShow();
     }
-    
-    
 
     public void consultPatient() {
-        this.inConsultation = true;
-        this.getAppointment().startAppointment();
+        this.inConsultation
+                = this.getAppointment().startAppointment();
     }
 
     public static AtomicInteger getCounter() {
@@ -94,6 +97,18 @@ public class PatientSlot {
         return arriveMin;
     }
 
+    public String getPatientSlotToken() {
+        return patientSlotToken;
+    }
+
+    public boolean isInConsultation() {
+        return inConsultation;
+    }
+
+    public boolean isNotAnswered() {
+        return notAnswered;
+    }
+
     public int getArriveNum() {
         return arriveNum;
     }
@@ -103,14 +118,14 @@ public class PatientSlot {
     }
 
     public void arrivePatient() {
-        this.arrived = true;
-        this.getAppointment().checkInAppointment();
+        this.arrived
+                = this.getAppointment().checkInAppointment();
 
     }
 
     public void donePatient() {
-        this.done = true;
-        this.getAppointment().completeAppointment();
+        this.done
+                = this.getAppointment().completeAppointment();
     }
 
     public void callPatient() {

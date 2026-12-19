@@ -1,49 +1,74 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package PatientQueue;
 
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.PriorityQueue;
 
-/**
- *
- * @author HP
- */
 public class TheQueue {
 
-    private PriorityQueue<PatientSlot> patientQueue = new PriorityQueue<>(
-            Comparator.comparingInt((PatientSlot p) -> p.getPriority())
-                    .thenComparingInt((PatientSlot p) -> p.getArriveNum())
-    );
+    private PriorityQueue<PatientSlot> patientQueue = new PriorityQueue<>(PatientSlot.ORDER);
+    private ArrayList<PatientSlot> calledList = new ArrayList<>();
 
-    public  void addToQueue(PatientSlot ps) {
-
-        if (ps.isArrived() == true) {
-            patientQueue.add(ps);
-            ps.callPatient();
+    public boolean addToQueue(PatientSlot ps) {
+        if (ps == null || !ps.isArrived()) {
+            return false;
         }
-
+        patientQueue.add(ps);
+        return true;
     }
 
-    public  PatientSlot callNext() {
-        PatientSlot ps = patientQueue.peek();
-
-        ps.isCalled();
-
+    public PatientSlot callNext() {
+        PatientSlot ps = patientQueue.poll();
+        if (ps == null) {
+            return null;
+        }
+        ps.callPatient();
+        calledList.add(ps);
         return ps;
     }
-    
-    public void consultPatient(PatientSlot ps)
-    {
-       ps.consultPatient();
+
+    public boolean consultPatient(PatientSlot ps) {
+        if (!calledList.contains(ps)) {        // only a called patient can be seen
+            return false;
+        }
+        ps.consultPatient();
+        return ps.isInConsultation();
     }
 
-    public void markDone() {
-        PatientSlot ps = patientQueue.poll();
+    public boolean markDone(PatientSlot ps) {
+        if (!calledList.contains(ps)) {
+            return false;
+        }
         ps.donePatient();
-
+        if (ps.isDone()) {
+            calledList.remove(ps);
+            return true;
+        }
+        return false;
     }
 
+    public boolean markUnanswered(PatientSlot ps) {
+        if (!calledList.contains(ps)) {
+            return false;
+        }
+        ps.markUnanswered();
+        if (ps.isNotAnswered()) {
+            calledList.remove(ps);
+            return true;
+        }
+        return false;
+    }
+
+    public ArrayList<PatientSlot> getWaiting() {
+        ArrayList<PatientSlot> list = new ArrayList<>(patientQueue);   // copy
+        list.sort(PatientSlot.ORDER);
+        return list;
+    }
+
+    public ArrayList<PatientSlot> getCalled() {
+        return new ArrayList<>(calledList);
+    }
+
+    public int waitingCount() {
+        return patientQueue.size();
+    }
 }
