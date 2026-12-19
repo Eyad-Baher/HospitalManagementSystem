@@ -4,6 +4,8 @@
  */
 package Appointments;
 
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
 import Departments.Department;
 import Doctors.Doctor;
 import Patient.Patient;
@@ -21,7 +23,6 @@ public class AppointmentManager {
 
     private static ArrayList<Appointment> appointments = new ArrayList<>();
     private static String lastError = "";
-
 
     public static ArrayList<Appointment> getAppointments() {
         return appointments;
@@ -46,7 +47,6 @@ public class AppointmentManager {
         return appointments.size();
     }
 
-
     public static String getLastError() {
         return lastError;
     }
@@ -56,12 +56,10 @@ public class AppointmentManager {
         return false;
     }
 
-   
     private static void register(Appointment a, Patient p) {
         addAppointment(a);
         p.getPatientAppointments().add(a);
     }
-
 
     private static boolean isValidDate(int day, int month, int year) {
         if (month < 1 || month > 12 || year < 1 || day < 1) {
@@ -79,7 +77,7 @@ public class AppointmentManager {
     }
 
     private static boolean isSlotFree(String doctorId, int day, int month, int year,
-                                      int hour, int minute, String excludeId) {
+            int hour, int minute, String excludeId) {
         for (Appointment a : appointments) {
             if (a.getAppointmentID().equals(excludeId)) {
                 continue;
@@ -97,9 +95,8 @@ public class AppointmentManager {
         return true;
     }
 
-
     private static int dateKey(int day, int month, int year) {
-        return year * 10000 + month * 100 + day;       
+        return year * 10000 + month * 100 + day;
     }
 
     public static ArrayList<Appointment> getByPatient(String patientId) {
@@ -154,14 +151,12 @@ public class AppointmentManager {
         return total;
     }
 
-
     public static void saveFor(String patientId) {
         AppointmentFileManager.saveToPateintFile(patientId);
     }
 
-
     public static Appointment book(String patientId, Doctor doctor, Department dept,
-                                   int day, int month, int year, int hour, int minute) {
+            int day, int month, int year, int hour, int minute) {
         Patient p = PatientManager.searchById(patientId);
         if (p == null) {
             fail("Patient not found");
@@ -188,8 +183,9 @@ public class AppointmentManager {
         }
 
         Appointment a = new Appointment(patientId, doctor, dept, day, month, year, hour, minute);
-        register(a, p);                                
+        register(a, p);
         saveFor(patientId);
+        HospitalEvents.publish(new Events(patientId + " Booked an Appointment " + a.getAppointmentID(), 2));
         return a;
     }
 
@@ -202,6 +198,7 @@ public class AppointmentManager {
             return fail("Cannot cancel an appointment that is " + a.getAppointmentStatus().name());
         }
         saveFor(a.getPatientID());
+        HospitalEvents.publish(new Events(a.getPatientID() + " cancelled an appointment " + a.getAppointmentID(), 2));
         return true;
     }
 
@@ -226,6 +223,7 @@ public class AppointmentManager {
 
         a.reschedule(day, month, year, hour, minute);  // changes only after every check passed
         saveFor(a.getPatientID());
+        HospitalEvents.publish(new Events(a.getPatientID() + " reschedules appointment " + a.getAppointmentID() + " to " + day + "/" + month + "/" + year, 2));
         return true;
     }
 
@@ -251,16 +249,30 @@ public class AppointmentManager {
             return fail("Appointment not found");
         }
         boolean ok;
+        Events message;
         switch (kind) {
-            case 'i': ok = a.checkInAppointment(); break;
-            case 's': ok = a.startAppointment(); break;
-            case 'c': ok = a.completeAppointment(); break;
-            default:  ok = a.markNoShow(); break;
+            case 'i':
+                ok = a.checkInAppointment();
+                message = new Events(a.getPatientID() + " has checked in", 1);
+                break;
+            case 's':
+                ok = a.startAppointment();
+                message = new Events(a.getPatientID() + " appointment is in progress", 1);
+                break;
+            case 'c':
+                ok = a.completeAppointment();
+                message = new Events(a.getPatientID() + " has completed the appointment", 1);
+                break;
+            default:
+                ok = a.markNoShow();
+                message = new Events(a.getPatientID() + " was marked as no-show", 1);
+                break;
         }
         if (!ok) {
             return fail("Not allowed while the appointment is " + a.getAppointmentStatus().name());
         }
         saveFor(a.getPatientID());
+        HospitalEvents.publish(message);
         return true;
     }
 }

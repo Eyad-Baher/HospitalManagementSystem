@@ -10,18 +10,19 @@ import java.time.*;
  *
  * @author HP
  */
-
 public class AllTimeManager {
+
     private static LocalDate today = LocalDate.now();
-    
-    public static int getYear()
-    {
+
+    public static int getYear() {
         return today.getYear();
     }
 
-    
-    public static boolean isLeapYear(int year)
-    {
+    public static boolean isLeapYear(int year) {
         return java.time.Year.isLeap(year);
+    }
+
+    public static LocalDate getToday() {
+        return LocalDate.now();
     }
 }
