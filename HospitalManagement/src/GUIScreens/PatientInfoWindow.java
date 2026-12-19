@@ -2,29 +2,43 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package PatientGUI;
+package GUIScreens;
 
+import Contacts.EmergencyContact;
 import Patient.*;
 import TimeManager.AllTimeManager;
+import Validations.FrontValidation;
+import javax.swing.JOptionPane;
 
 /**
  *
  * @author abdel
  */
 public class PatientInfoWindow extends javax.swing.JFrame {
-
+    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PatientInfoWindow.class.getName());
 
     /**
      * Creates new form PatientInfoWindow
      */
+    private String patientId;
+    private String patientFirstName;
+    private String patientLastName;
+    private String patientPhone;
+    private String patientAddress;
+    private int patientDay;
+    private int patientMonth;
+    private int patientYear;
+    private int patientAge;
+    private EmergencyContact patientEmergencyContact;
+    
     public PatientInfoWindow() {
         initComponents();
         yearComboBox.removeAllItems();
         for (int i = AllTimeManager.getYear(); i >= 1900; i--) {
             yearComboBox.addItem(String.valueOf(i));
         }
-
+        
         monthComboBox.removeAllItems();
         monthComboBox.addItem("January");
         monthComboBox.addItem("February");
@@ -38,9 +52,9 @@ public class PatientInfoWindow extends javax.swing.JFrame {
         monthComboBox.addItem("October");
         monthComboBox.addItem("November");
         monthComboBox.addItem("December");
-
+        
         dayComboBox.removeAllItems();
-
+        
         for (int i = 1; i <= 31; i++) {
             if ((monthComboBox.getSelectedItem().equals("September") || monthComboBox.getSelectedItem().equals("April") || monthComboBox.getSelectedItem().equals("June") || monthComboBox.getSelectedItem().equals("November")) && i > 30) {
                 break;
@@ -50,12 +64,12 @@ public class PatientInfoWindow extends javax.swing.JFrame {
                     break;
                 } else if (i > 28 && !AllTimeManager.isLeapYear(year)) {
                     break;
-
+                    
                 }
             }
             dayComboBox.addItem(String.valueOf(i));
         }
-
+        
     }
 
     /**
@@ -78,8 +92,6 @@ public class PatientInfoWindow extends javax.swing.JFrame {
         phoneNumberLabel = new javax.swing.JLabel();
         patientLastNameField = new javax.swing.JTextField();
         adressLabel = new javax.swing.JLabel();
-        ageField = new javax.swing.JTextField();
-        ageLabel = new javax.swing.JLabel();
         adressField = new javax.swing.JTextField();
         DOBLabel = new javax.swing.JLabel();
         yearComboBox = new javax.swing.JComboBox<>();
@@ -92,6 +104,9 @@ public class PatientInfoWindow extends javax.swing.JFrame {
         emergencyContactNumberField = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
         emergencyContactNameField = new javax.swing.JTextField();
+        saveButton = new javax.swing.JButton();
+        clearButton = new javax.swing.JButton();
+        goBackButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -126,12 +141,6 @@ public class PatientInfoWindow extends javax.swing.JFrame {
 
         adressLabel.setFont(new java.awt.Font("Arial", 0, 24)); // NOI18N
         adressLabel.setText("Adress:");
-
-        ageField.setFont(new java.awt.Font("Arial", 0, 24)); // NOI18N
-        ageField.addActionListener(this::ageFieldActionPerformed);
-
-        ageLabel.setFont(new java.awt.Font("Arial", 0, 24)); // NOI18N
-        ageLabel.setText("Age:");
 
         adressField.setFont(new java.awt.Font("Arial", 0, 24)); // NOI18N
         adressField.addActionListener(this::adressFieldActionPerformed);
@@ -172,6 +181,15 @@ public class PatientInfoWindow extends javax.swing.JFrame {
         emergencyContactNameField.setFont(new java.awt.Font("Arial", 0, 24)); // NOI18N
         emergencyContactNameField.addActionListener(this::emergencyContactNameFieldActionPerformed);
 
+        saveButton.setText("Save");
+        saveButton.addActionListener(this::saveButtonActionPerformed);
+
+        clearButton.setText("Clear");
+        clearButton.addActionListener(this::clearButtonActionPerformed);
+
+        goBackButton.setText("Go Back");
+        goBackButton.addActionListener(this::goBackButtonActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -180,69 +198,75 @@ public class PatientInfoWindow extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(patientFirstNameLabel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(patientLastNameLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(patientIDLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(patientIDLabelIn, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(patientFirstNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(patientLastNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(phoneNumberField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(adressField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(ageField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(212, 212, 212))
-                    .addGroup(layout.createSequentialGroup()
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(goBackButton, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(153, 153, 153)
+                                .addComponent(patientInfoLabel))
+                            .addComponent(DOBLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 382, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel1))
+                                .addGap(48, 48, 48)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(emergencyContactNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(emergencyContactNumberField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(saveButton, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(clearButton, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap())
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(phoneNumberLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(DOBLabel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(ageLabel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(adressLabel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGap(18, 18, 18)
-                                .addComponent(dayComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addComponent(slashLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(monthComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(24, 24, 24)
-                                .addComponent(slashLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addComponent(yearComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(patientFirstNameLabel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(patientLastNameLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(patientIDLabel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(patientIDLabelIn, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(patientFirstNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(patientLastNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(adressField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 302, Short.MAX_VALUE))
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(284, 284, 284)
-                                .addComponent(emergencyContactInfoLabel)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addComponent(patientIDLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 215, Short.MAX_VALUE)
-                .addGap(289, 289, 289))
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(adressLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                            .addGroup(layout.createSequentialGroup()
+                                                .addComponent(dayComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addGap(18, 18, 18)
+                                                .addComponent(slashLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(monthComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                            .addGroup(layout.createSequentialGroup()
+                                                .addComponent(phoneNumberLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                .addComponent(phoneNumberField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                        .addGap(24, 24, 24)
+                                        .addComponent(slashLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(yearComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addComponent(patientIDLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(289, 289, 289))))
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addGap(48, 48, 48)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(emergencyContactNumberField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(emergencyContactNameField, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(309, 309, 309)
-                        .addComponent(patientInfoLabel)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(204, 204, 204)
+                .addComponent(emergencyContactInfoLabel)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(patientInfoLabel)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(63, 63, 63)
-                        .addComponent(patientIDLabel1)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(patientInfoLabel)
+                    .addComponent(goBackButton, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -252,7 +276,7 @@ public class PatientInfoWindow extends javax.swing.JFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(patientFirstNameLabel)
                             .addComponent(patientFirstNameField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
+                        .addGap(24, 24, 24)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(patientLastNameLabel)
                             .addComponent(patientLastNameField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -264,11 +288,7 @@ public class PatientInfoWindow extends javax.swing.JFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(adressLabel)
                             .addComponent(adressField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(ageLabel)
-                            .addComponent(ageField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(DOBLabel)
                             .addComponent(yearComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -276,17 +296,25 @@ public class PatientInfoWindow extends javax.swing.JFrame {
                             .addComponent(monthComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(slashLabel)
                             .addComponent(slashLabel1))
-                        .addGap(28, 28, 28)
+                        .addGap(26, 26, 26)
                         .addComponent(emergencyContactInfoLabel)
                         .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel2)
                             .addComponent(emergencyContactNameField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 17, Short.MAX_VALUE)
+                        .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel1)
                             .addComponent(emergencyContactNumberField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(11, 11, 11))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 47, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(saveButton, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(clearButton, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addContainerGap())
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(63, 63, 63)
+                        .addComponent(patientIDLabel1)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
 
         patientIDLabelIn.setText(Patient.generatePatientID());
@@ -305,10 +333,6 @@ public class PatientInfoWindow extends javax.swing.JFrame {
     private void patientLastNameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientLastNameFieldActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_patientLastNameFieldActionPerformed
-
-    private void ageFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ageFieldActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_ageFieldActionPerformed
 
     private void adressFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_adressFieldActionPerformed
         // TODO add your handling code here:
@@ -341,14 +365,144 @@ public class PatientInfoWindow extends javax.swing.JFrame {
 
     }//GEN-LAST:event_dayComboBoxActionPerformed
 
-    private void updateDays() {
+    private void goBackButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_goBackButtonActionPerformed
+        // TODO add your handling code here:
+        int x = JOptionPane.showConfirmDialog(this, "Are you sure you want to go back?", "", JOptionPane.YES_NO_OPTION);
+        if (x == JOptionPane.YES_OPTION) {
+            this.dispose();
+        }
+    }//GEN-LAST:event_goBackButtonActionPerformed
 
+    private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
+        // TODO add your handling code here:
+        int x = JOptionPane.showConfirmDialog(this, "Are you sure you want to clear all?",
+                "Clear all", JOptionPane.YES_NO_OPTION);
+        
+        if (x == JOptionPane.YES_OPTION) {
+            clear();
+        }
+
+    }//GEN-LAST:event_clearButtonActionPerformed
+    
+    public void clear() {
+        patientFirstNameField.setText("");
+        patientLastNameField.setText("");
+        phoneNumberField.setText("");
+        adressField.setText("");
+        emergencyContactNameField.setText("");
+        emergencyContactNumberField.setText("");
+        dayComboBox.setSelectedItem("1");
+        monthComboBox.setSelectedItem("January");
+        yearComboBox.setSelectedItem("2026");
+    }
+
+    private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
+        // TODO add your handling code here:
+
+        // First name
+        if (!FrontValidation.validateAnyName(patientFirstNameField.getText())) {
+            patientFirstNameField.setText("");
+            patientFirstNameField.requestFocusInWindow();
+            patientFirstNameField.selectAll();
+            return;
+        }
+
+        // Last name
+        if (!FrontValidation.validateAnyName(patientLastNameField.getText())) {
+            patientLastNameField.setText("");
+            patientLastNameField.requestFocusInWindow();
+            patientLastNameField.selectAll();
+            return;
+        }
+
+        // Phone number
+        if (!FrontValidation.validatePhoneNumber(phoneNumberField.getText())) {
+            phoneNumberField.setText("");
+            phoneNumberField.requestFocusInWindow();
+            phoneNumberField.selectAll();
+            return;
+        }
+
+        // Address
+        if (!FrontValidation.validateAddress(adressField.getText())) {
+            adressField.setText("");
+            adressField.requestFocusInWindow();
+            adressField.selectAll();
+            return;
+        }
+
+        // Date of birth
+        int day = Integer.parseInt(dayComboBox.getSelectedItem().toString());
+        int month = monthComboBox.getSelectedIndex() + 1; // January = index 0
+        int year = Integer.parseInt(yearComboBox.getSelectedItem().toString());
+        
+        if (!FrontValidation.validateDateOfBirth(day, month, year)) {
+            dayComboBox.requestFocusInWindow();
+            return;
+        }
+
+        // Emergency contact name
+        if (!FrontValidation.validateAnyName(emergencyContactNameField.getText())) {
+            emergencyContactNameField.setText("");
+            emergencyContactNameField.requestFocusInWindow();
+            emergencyContactNameField.selectAll();
+            return;
+        }
+
+        // Emergency contact phone number
+        if (!FrontValidation.validatePhoneNumber(emergencyContactNumberField.getText())) {
+            emergencyContactNumberField.setText("");
+            emergencyContactNumberField.requestFocusInWindow();
+            emergencyContactNumberField.selectAll();
+            return;
+        }
+
+        // Everything is valid, so store the values in your class fields
+        patientId = patientIDLabelIn.getText();
+        patientFirstName = patientFirstNameField.getText().trim();
+        patientLastName = patientLastNameField.getText().trim();
+        patientPhone = phoneNumberField.getText().trim();
+        patientAddress = adressField.getText().trim();
+        patientDay = day;
+        patientMonth = month;
+        patientYear = year;
+
+        // Adjust to match your EmergencyContact constructor
+        patientEmergencyContact = new EmergencyContact(
+                emergencyContactNameField.getText().trim(),
+                emergencyContactNumberField.getText().trim());
+        
+        int choice = JOptionPane.showConfirmDialog(this, "Are you sure you want to create patient?", "Create Patient", JOptionPane.YES_NO_OPTION);
+        
+        if (choice == JOptionPane.YES_OPTION) {
+            Patient p = new PatientBuilder()
+                    .setPatientFirstName(patientFirstNameField.getText().trim())
+                    .setPatientLastName(patientLastNameField.getText().trim())
+                    .setPatientPhone(phoneNumberField.getText().trim())
+                    .setPatientAddress(adressField.getText().trim())
+                    .setPatientDay(day)
+                    .setPatientMonth(month)
+                    .setPatientYear(year)
+                    .setPatientEmergencyContact(new EmergencyContact(
+                            emergencyContactNameField.getText().trim(),
+                            emergencyContactNumberField.getText().trim()))
+                    .buildnewPatient();
+            PatientManager.addPatient(p);
+            JOptionPane.showMessageDialog(this, "Patient saved successfully.");
+            
+        }
+        
+
+    }//GEN-LAST:event_saveButtonActionPerformed
+    
+    private void updateDays() {
+        
         if (monthComboBox.getSelectedItem() == null) {
             return;
         }
         int oldDay = dayComboBox.getSelectedIndex();
         dayComboBox.removeAllItems();
-
+        
         for (int i = 1; i <= 31; i++) {
             if ((monthComboBox.getSelectedItem().equals("September") || monthComboBox.getSelectedItem().equals("April") || monthComboBox.getSelectedItem().equals("June") || monthComboBox.getSelectedItem().equals("November")) && i > 30) {
                 break;
@@ -358,16 +512,16 @@ public class PatientInfoWindow extends javax.swing.JFrame {
                     break;
                 } else if (i > 28 && year % 4 != 0) {
                     break;
-
+                    
                 }
             }
             dayComboBox.addItem(String.valueOf(i));
         }
-
+        
         if (oldDay >= 0) {
             dayComboBox.setSelectedIndex(Math.min(oldDay, dayComboBox.getItemCount() - 1));
         }
-
+        
     }
 
     /**
@@ -399,12 +553,12 @@ public class PatientInfoWindow extends javax.swing.JFrame {
     private javax.swing.JLabel DOBLabel;
     private javax.swing.JTextField adressField;
     private javax.swing.JLabel adressLabel;
-    private javax.swing.JTextField ageField;
-    private javax.swing.JLabel ageLabel;
+    private javax.swing.JButton clearButton;
     private javax.swing.JComboBox<String> dayComboBox;
     private javax.swing.JLabel emergencyContactInfoLabel;
     private javax.swing.JTextField emergencyContactNameField;
     private javax.swing.JTextField emergencyContactNumberField;
+    private javax.swing.JButton goBackButton;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JComboBox<String> monthComboBox;
@@ -418,6 +572,7 @@ public class PatientInfoWindow extends javax.swing.JFrame {
     private javax.swing.JLabel patientLastNameLabel;
     private javax.swing.JTextField phoneNumberField;
     private javax.swing.JLabel phoneNumberLabel;
+    private javax.swing.JButton saveButton;
     private javax.swing.JLabel slashLabel;
     private javax.swing.JLabel slashLabel1;
     private javax.swing.JComboBox<String> yearComboBox;
