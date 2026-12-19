@@ -19,19 +19,19 @@ public class CheckedInState extends State {
 
     @Override
     public boolean start(Appointment a) {
-        a.setAppointmentStatus(new InProgressState());
+        a.setAppointmentStatus(StateManager.inProgress());
         return true;
     }
 
     @Override
     public boolean cancel(Appointment a) {
-        a.setAppointmentStatus(new CancelledState());
+        a.setAppointmentStatus(StateManager.cancelled());
         return true;
     }
 
     @Override
     public boolean markNoShow(Appointment a) {
-        a.setAppointmentStatus(new NoShowState());
+        a.setAppointmentStatus(StateManager.noShow());
         return true;
     }
 

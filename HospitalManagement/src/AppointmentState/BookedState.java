@@ -20,19 +20,19 @@ public class BookedState extends State {
 
     @Override
     public boolean checkIn(Appointment a) {
-        a.setAppointmentStatus(new CheckedInState());
+        a.setAppointmentStatus(StateManager.checkedIn());
         return true;
     }
 
     @Override
     public boolean cancel(Appointment a) {
-        a.setAppointmentStatus(new CancelledState());
+        a.setAppointmentStatus(StateManager.cancelled());
         return true;
     }
 
     @Override
     public boolean markNoShow(Appointment a) {
-        a.setAppointmentStatus(new NoShowState());
+        a.setAppointmentStatus(StateManager.noShow());
         return true;
     }
 

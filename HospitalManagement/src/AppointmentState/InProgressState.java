@@ -19,7 +19,7 @@ public class InProgressState extends State {
 
     @Override
     public boolean complete(Appointment a) {
-        a.setAppointmentStatus(new CompletedState());
+        a.setAppointmentStatus(StateManager.completed());
         return true;
     }
 

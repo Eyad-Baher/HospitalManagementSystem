@@ -185,7 +185,8 @@ public class AppointmentManager {
         Appointment a = new Appointment(patientId, doctor, dept, day, month, year, hour, minute);
         register(a, p);
         saveFor(patientId);
-        HospitalEvents.publish(new Events(patientId + " Booked an Appointment " + a.getAppointmentID(), 2));
+        HospitalEvents.publish(new Events(patientId + " booked appointment " + a.getAppointmentID(),
+                Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
         return a;
     }
 
@@ -198,7 +199,8 @@ public class AppointmentManager {
             return fail("Cannot cancel an appointment that is " + a.getAppointmentStatus().name());
         }
         saveFor(a.getPatientID());
-        HospitalEvents.publish(new Events(a.getPatientID() + " cancelled an appointment " + a.getAppointmentID(), 2));
+        HospitalEvents.publish(new Events(a.getPatientID() + " cancelled appointment " + a.getAppointmentID(),
+                Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
         return true;
     }
 
@@ -223,7 +225,9 @@ public class AppointmentManager {
 
         a.reschedule(day, month, year, hour, minute);  // changes only after every check passed
         saveFor(a.getPatientID());
-        HospitalEvents.publish(new Events(a.getPatientID() + " reschedules appointment " + a.getAppointmentID() + " to " + day + "/" + month + "/" + year, 2));
+        HospitalEvents.publish(new Events(a.getPatientID() + " rescheduled appointment " + a.getAppointmentID()
+                + " to " + day + "/" + month + "/" + year,
+                Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
         return true;
     }
 
@@ -249,30 +253,31 @@ public class AppointmentManager {
             return fail("Appointment not found");
         }
         boolean ok;
-        Events message;
+        String text;
         switch (kind) {
             case 'i':
                 ok = a.checkInAppointment();
-                message = new Events(a.getPatientID() + " has checked in", 1);
+                text = a.getPatientID() + " has checked in";
                 break;
             case 's':
                 ok = a.startAppointment();
-                message = new Events(a.getPatientID() + " appointment is in progress", 1);
+                text = a.getPatientID() + " appointment is in progress";
                 break;
             case 'c':
                 ok = a.completeAppointment();
-                message = new Events(a.getPatientID() + " has completed the appointment", 1);
+                text = a.getPatientID() + " has completed the appointment";
                 break;
             default:
                 ok = a.markNoShow();
-                message = new Events(a.getPatientID() + " was marked as no-show", 1);
+                text = a.getPatientID() + " was marked as no-show";
                 break;
         }
         if (!ok) {
             return fail("Not allowed while the appointment is " + a.getAppointmentStatus().name());
         }
         saveFor(a.getPatientID());
-        HospitalEvents.publish(message);
+        HospitalEvents.publish(new Events(text,
+                Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
         return true;
     }
 }

@@ -5,6 +5,8 @@
 package Patient;
 
 import Contacts.*;
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
 
 /**
  *
@@ -32,7 +34,8 @@ public class PatientBuilder {
         this.patientFirstName = patientFirstName;
         return this;
     }
-        public PatientBuilder setPatientLastName(String patientLastName) {
+
+    public PatientBuilder setPatientLastName(String patientLastName) {
         this.patientLastName = patientLastName;
         return this;
     }
@@ -73,12 +76,16 @@ public class PatientBuilder {
     }
 
     public Patient buildoldPatient() {
-        return new Patient(patientId, patientFirstName,patientLastName, patientPhone, patientAddress, patientDay, patientMonth, patientYear, patientEmergencyContact);
+        return new Patient(patientId, patientFirstName, patientLastName, patientPhone, patientAddress, patientDay, patientMonth, patientYear, patientEmergencyContact);
     }
 
     public Patient buildnewPatient() {
-        return new Patient(patientFirstName,patientLastName, patientPhone, patientAddress, patientDay, patientMonth, patientYear, patientEmergencyContact);
 
+        Patient p = new Patient(patientFirstName, patientLastName, patientPhone, patientAddress, patientDay, patientMonth, patientYear, patientEmergencyContact);
+
+        HospitalEvents.publish(new Events("New patient registered: " + p.getPatientId(),
+                Events.LEVEL_ACTIVITY, Events.LEVEL_COUNTERS));
+        return p;
     }
 
 }

@@ -2,6 +2,8 @@ package PatientQueue;
 
 import Appointments.Appointment;
 import Appointments.AppointmentManager;
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
 import Patient.Patient;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,6 +41,8 @@ public class QueueManager {
 
         if (getQueueOf(ps).addToQueue(ps)) {
             AppointmentManager.saveFor(a.getPatientID());
+            HospitalEvents.publish(new Events(ps.getPatientSlotToken() + " checked in",
+                    Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
             return ps;
         } else {
             return null;
@@ -47,7 +51,12 @@ public class QueueManager {
     }
 
     public static PatientSlot callNext(String doctorId) {
-        return getQueue(doctorId).callNext();
+        PatientSlot ps = getQueue(doctorId).callNext();
+        if (ps != null) {                                   // nothing happened if the queue was empty
+            HospitalEvents.publish(new Events(ps.getPatientSlotToken() + " was called",
+                    Events.LEVEL_ACTIVITY, Events.LEVEL_COUNTERS));
+        }
+        return ps;
     }
 
     public static boolean startConsultation(PatientSlot ps) {
@@ -55,9 +64,10 @@ public class QueueManager {
             return false;
         }
         boolean ok = getQueueOf(ps).consultPatient(ps);
-        
-        if(ok)
-        {
+
+        if (ok) {
+            HospitalEvents.publish(new Events(ps.getPatientSlotToken() + " started the consultation",
+                    Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
             AppointmentManager.saveFor(ps.getAppointment().getPatientID());
         }
         return ok;
@@ -69,6 +79,8 @@ public class QueueManager {
         }
         boolean ok;
         if (ok = getQueueOf(ps).markDone(ps)) {
+            HospitalEvents.publish(new Events(ps.getPatientSlotToken() + " finished the consultation",
+                    Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
             AppointmentManager.saveFor(ps.getAppointment().getPatientID());
         }
 
@@ -80,9 +92,10 @@ public class QueueManager {
             return false;
         }
         boolean ok = getQueueOf(ps).markUnanswered(ps);
-        
-        if(ok)
-        {
+
+        if (ok) {
+            HospitalEvents.publish(new Events(ps.getPatientSlotToken() + " did not respond (no-show)",
+                    Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
             AppointmentManager.saveFor(ps.getAppointment().getPatientID());
         }
         return ok;

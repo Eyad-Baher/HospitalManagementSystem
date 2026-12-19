@@ -31,7 +31,7 @@ public class Appointment {
 
     public Appointment(String patientID, Doctor appointmentDoctor, Department appointmentDepDoctor, int day, int month, int year, int hour, int minute) {
         this.patientID = patientID;
-        this.appointmentStatus = new BookedState();
+        this.appointmentStatus = StateManager.booked();
         this.appointmentDoctor = appointmentDoctor;
         this.appointmentDepDoctor = appointmentDepDoctor;
         this.day = day;
