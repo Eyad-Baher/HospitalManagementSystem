@@ -87,7 +87,7 @@ public class PatientsPanel extends javax.swing.JPanel {
         searchButton.setText("Search ");
         searchButton.addActionListener(this::searchButtonActionPerformed);
 
-        addEmployeeButton.setText("Add Employee");
+        addEmployeeButton.setText("Add Patient");
         addEmployeeButton.addActionListener(this::addEmployeeButtonActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
