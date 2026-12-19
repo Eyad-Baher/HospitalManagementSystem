@@ -1,1 +1,13 @@
-MED-1,Paractimol,A,12,5,25.0
+MED-001,Panadol,Painkiller,120,20,2.5
+MED-002,Amoxicillin,Antibiotic,75,15,4.75
+MED-003,Ibuprofen,Anti-inflammatory,90,20,1.8
+MED-004,Cetirizine,Antihistamine,45,10,3.2
+MED-005,Omeprazole,Antacid,60,12,6.0
+MED-006,Metformin,Antidiabetic,150,30,1.25
+MED-007,Azithromycin,Antibiotic,8,15,8.5
+MED-008,Vitamin D3,Vitamin,100,20,2.0
+MED-009,Loratadine,Antihistamine,17,10,3.75
+MED-010,Salbutamol,Bronchodilator,35,10,5.25
+MED-011,Aspirin,Painkiller,200,25,1.5
+MED-012,Folic Acid,Vitamin,80,15,1.1
+MED-14,Paractimol,PainKiller,150,30,3.0

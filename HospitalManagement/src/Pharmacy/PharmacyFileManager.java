@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 
@@ -21,7 +22,8 @@ import javax.swing.JOptionPane;
 public class PharmacyFileManager {
     
    private static final String MEDS_FILE = "medications.csv";
-   private static final String PRES_FILE = "prescription.csv";
+   private static final String PRES_FILE = "prescriptions.csv";
+   private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
    
    public static String toCSV(Medication m){
         if(m != null)
@@ -78,10 +80,10 @@ public class PharmacyFileManager {
     }
 
      public static boolean saveAllPrescriptions() {
-        Path rxDataPath = Path.of(PRES_FILE);
+        Path presDataPath = Path.of(PRES_FILE);
 
         try {
-            BufferedWriter fWriter = Files.newBufferedWriter(rxDataPath);
+            BufferedWriter fWriter = Files.newBufferedWriter(presDataPath);
 
             for (Prescription p : PharmacyManager.getPrescriptions()) {
                 for (PrescriptionItem i : p.getItems()) {
@@ -196,7 +198,7 @@ public class PharmacyFileManager {
         String prescriptionId = splitDetails[0].trim();
         String patientId = splitDetails[1].trim();
         String doctorId = splitDetails[2].trim();
-        LocalDate date = LocalDate.parse(splitDetails[3].trim());
+        LocalDate date = LocalDate.parse(splitDetails[3].trim(),DATE_FORMAT);
         String status = splitDetails[4].trim();
         String rejectionReason = splitDetails[5].trim();
 
