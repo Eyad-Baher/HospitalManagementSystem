@@ -10,6 +10,7 @@ import Patient.Patient;
 import Patient.PatientManager;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -113,4 +114,35 @@ public class AppointmentFileManager {
         return new Appointment(appointmentId, patientId, status, doctor, department,
                 day, month, year, hour, minute);
     }
+
+    public void saveAll() {
+        try {
+            BufferedWriter fwriter = new BufferedWriter(new FileWriter("AppointmentsAll.csv"));
+
+            for (Appointment app : AppointmentManager.getAppointments()) {
+
+                fwriter.write(toCSV(app));
+                fwriter.newLine();
+
+            }
+
+            fwriter.close();
+        } catch (IOException ex) {
+            System.getLogger(AppointmentFileManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+
+    }
+
+    public static void loadAll() {
+        AppointmentManager.getAppointments().clear();                                  
+        for (Patient p : PatientManager.getPatients()) {
+
+            AppointmentFileManager.loadPatientAppointments(p.getPatientId());   
+
+            for (Appointment app : p.getPatientAppointments()) {
+                AppointmentManager.addAppointment(app);                         
+            }
+        }
+    }
+
 }

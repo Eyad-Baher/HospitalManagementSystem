@@ -14,17 +14,32 @@ import java.nio.*;
  */
 public class AppointmentManager {
 
-    private ArrayList<Appointment> appointments = new ArrayList<>();
+    private static ArrayList<Appointment> appointments = new ArrayList<>();
 
-    public ArrayList<Appointment> getAppointments() {
+    public static ArrayList<Appointment> getAppointments() {
         return appointments;
     }
 
-    public void setAppointments(ArrayList<Appointment> appointments) {
-        this.appointments = appointments;
+
+
+    public static void addAppointment(Appointment app) {
+        appointments.add(app);
     }
 
-   
-            
+    public static Appointment searchByID(String appID) {
+        for (Appointment appointment : appointments) {
 
+            if (appointment.getAppointmentID().equals(appID)) {
+                return appointment;
+            }
+
+        }
+        return null;
+    }
+
+    public static int getNumAppointments() {
+        return appointments.size();
+    }
+
+    
 }
