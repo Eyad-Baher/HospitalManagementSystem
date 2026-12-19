@@ -9,7 +9,7 @@ package GUIScreens;
  * @author abdel
  */
 public class MainFrame extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
     /**
@@ -17,10 +17,13 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame() {
         initComponents();
-    contentPanel.add(new AppointmentsPanel(), "Appointments");
-    appointmentsButton.setSelected(true);
-    setSize(1200, 750);
-    ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Appointments");
+        contentPanel.add(new AppointmentsPanel(), "Appointments");
+        appointmentsButton.setSelected(true);
+        setSize(1200, 750);
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Appointments");
+
+        PatientsPanel patientsPanel = new PatientsPanel();
+        contentPanel.add(patientsPanel, "patients");
     }
 
     /**
@@ -88,6 +91,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void patientsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientsButtonActionPerformed
         // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "patients");
     }//GEN-LAST:event_patientsButtonActionPerformed
 
     /**
