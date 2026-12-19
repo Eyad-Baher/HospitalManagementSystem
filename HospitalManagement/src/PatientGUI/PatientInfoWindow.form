@@ -71,7 +71,7 @@
                       <EmptySpace max="32767" attributes="0"/>
                   </Group>
               </Group>
-              <Component id="patientIDLabel1" pref="215" max="32767" attributes="0"/>
+              <Component id="patientIDLabel1" pref="207" max="32767" attributes="0"/>
               <EmptySpace min="-2" pref="289" max="-2" attributes="0"/>
           </Group>
           <Group type="102" attributes="0">
@@ -335,6 +335,9 @@
           </StringArray>
         </Property>
       </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="dayComboBoxActionPerformed"/>
+      </Events>
       <AuxValues>
         <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
       </AuxValues>
