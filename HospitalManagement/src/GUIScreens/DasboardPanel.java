@@ -26,19 +26,115 @@ public class DasboardPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        revenueTodayLabel = new javax.swing.JLabel();
+        waitingQueueLabel = new javax.swing.JLabel();
+        appointmentsLabel = new javax.swing.JLabel();
+        patientsTodayLabel3 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        todaysScheduleTable = new javax.swing.JTable();
+        overviewLabel = new javax.swing.JLabel();
+
+        revenueTodayLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        revenueTodayLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        revenueTodayLabel.setText("Revenue Today: ");
+
+        waitingQueueLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        waitingQueueLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        waitingQueueLabel.setText("Waiting Queue: ");
+
+        appointmentsLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        appointmentsLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        appointmentsLabel.setText("Appointments: ");
+
+        patientsTodayLabel3.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        patientsTodayLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        patientsTodayLabel3.setText("Patients Today: ");
+
+        todaysScheduleTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Time", "Doctor", "Patient", "Department", "Status"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(todaysScheduleTable);
+        if (todaysScheduleTable.getColumnModel().getColumnCount() > 0) {
+            todaysScheduleTable.getColumnModel().getColumn(0).setResizable(false);
+            todaysScheduleTable.getColumnModel().getColumn(0).setHeaderValue("Time");
+            todaysScheduleTable.getColumnModel().getColumn(1).setResizable(false);
+            todaysScheduleTable.getColumnModel().getColumn(1).setHeaderValue("Doctor");
+            todaysScheduleTable.getColumnModel().getColumn(2).setResizable(false);
+            todaysScheduleTable.getColumnModel().getColumn(2).setHeaderValue("Patient");
+            todaysScheduleTable.getColumnModel().getColumn(3).setResizable(false);
+            todaysScheduleTable.getColumnModel().getColumn(3).setHeaderValue("Department");
+            todaysScheduleTable.getColumnModel().getColumn(4).setResizable(false);
+            todaysScheduleTable.getColumnModel().getColumn(4).setHeaderValue("Status");
+        }
+
+        overviewLabel.setFont(new java.awt.Font("Serif", 1, 36)); // NOI18N
+        overviewLabel.setText("Over-View");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 1000, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(394, 394, 394)
+                .addComponent(overviewLabel)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane1)
+                        .addContainerGap())
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(patientsTodayLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(50, 50, 50)
+                        .addComponent(appointmentsLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(36, 36, 36)
+                        .addComponent(waitingQueueLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(47, 47, 47)
+                        .addComponent(revenueTodayLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 61, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 600, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(overviewLabel)
+                .addGap(64, 64, 64)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(patientsTodayLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(appointmentsLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(waitingQueueLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(revenueTodayLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 206, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel appointmentsLabel;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel overviewLabel;
+    private javax.swing.JLabel patientsTodayLabel3;
+    private javax.swing.JLabel revenueTodayLabel;
+    private javax.swing.JTable todaysScheduleTable;
+    private javax.swing.JLabel waitingQueueLabel;
     // End of variables declaration//GEN-END:variables
 }
