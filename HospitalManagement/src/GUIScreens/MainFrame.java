@@ -21,9 +21,6 @@ public class MainFrame extends javax.swing.JFrame {
     appointmentsButton.setSelected(true);
     setSize(1200, 750);
     ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Appointments");
-    
-    PatientsPanel patientsPanel = new PatientsPanel();
-contentPanel.add(patientsPanel, "patients");
     }
 
     /**
@@ -91,7 +88,6 @@ contentPanel.add(patientsPanel, "patients");
 
     private void patientsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientsButtonActionPerformed
         // TODO add your handling code here:
-        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "patients");
     }//GEN-LAST:event_patientsButtonActionPerformed
 
     /**
