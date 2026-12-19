@@ -1,6 +1,7 @@
 package PatientQueue;
 
 import Appointments.Appointment;
+import Appointments.AppointmentManager;
 import Patient.Patient;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,7 +10,6 @@ import java.util.Map;
 public class QueueManager {
 
     private static Map<String, TheQueue> queues = new HashMap<>();
-
 
     private static String doctorIdOf(PatientSlot ps) {
         return ps.getAppointment().getAppointmentDoctor().getDoctorId();
@@ -23,12 +23,11 @@ public class QueueManager {
         return getQueue(doctorIdOf(ps));
     }
 
-
     public static PatientSlot checkIn(Patient p, Appointment a, int hour, int min, int priority) {
         if (p == null || a == null) {
             return null;
         }
-        if (!a.getPatientID().equals(p.getPatientId())) {   
+        if (!a.getPatientID().equals(p.getPatientId())) {
             return null;
         }
 
@@ -37,11 +36,13 @@ public class QueueManager {
         if (!ps.isArrived()) {
             return null;
         }
-        
-        if(getQueueOf(ps).addToQueue(ps))
-        {
+
+        if (getQueueOf(ps).addToQueue(ps)) {
+            AppointmentManager.saveFor(a.getPatientID());
             return ps;
-        }else return null;
+        } else {
+            return null;
+        }
 
     }
 
@@ -53,29 +54,44 @@ public class QueueManager {
         if (ps == null) {
             return false;
         }
-        return getQueueOf(ps).consultPatient(ps);
+        boolean ok = getQueueOf(ps).consultPatient(ps);
+        
+        if(ok)
+        {
+            AppointmentManager.saveFor(ps.getAppointment().getPatientID());
+        }
+        return ok;
     }
 
     public static boolean finish(PatientSlot ps) {
         if (ps == null) {
             return false;
         }
-        return getQueueOf(ps).markDone(ps);
+        boolean ok;
+        if (ok = getQueueOf(ps).markDone(ps)) {
+            AppointmentManager.saveFor(ps.getAppointment().getPatientID());
+        }
+
+        return ok;
     }
 
     public static boolean markNoResponse(PatientSlot ps) {
         if (ps == null) {
             return false;
         }
-        return getQueueOf(ps).markUnanswered(ps);
+        boolean ok = getQueueOf(ps).markUnanswered(ps);
+        
+        if(ok)
+        {
+            AppointmentManager.saveFor(ps.getAppointment().getPatientID());
+        }
+        return ok;
     }
-
-    // ---------- display data ----------
 
     public static ArrayList<PatientSlot> getWaiting(String doctorId) {
         TheQueue q = queues.get(doctorId);
         if (q == null) {
-            return new ArrayList<>();          
+            return new ArrayList<>();
         }
         return q.getWaiting();
     }

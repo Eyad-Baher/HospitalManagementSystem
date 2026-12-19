@@ -55,6 +55,10 @@ public class Appointment {
         this.minute = minute;
     }
 
+    public boolean canReschedule() {
+        return appointmentStatus.canReschedule();
+    }
+
     public boolean startAppointment() {
         return appointmentStatus.start(this);
     }
@@ -84,12 +88,14 @@ public class Appointment {
     }
 
     public boolean reschedule(int newDay, int newMonth, int newYear, int newHour, int newMin) {
+        if (!canReschedule()) {
+            return false;
+        }
         this.day = newDay;
         this.month = newMonth;
         this.year = newYear;
         this.hour = newHour;
         this.minute = newMin;
-
         return true;
     }
 
@@ -113,25 +119,18 @@ public class Appointment {
         return day;
     }
 
-    public void setDay(int day) {
-        this.day = day;
-    }
+   
 
     public int getMonth() {
         return month;
     }
 
-    public void setMonth(int month) {
-        this.month = month;
-    }
 
     public int getYear() {
         return year;
     }
 
-    public void setYear(int year) {
-        this.year = year;
-    }
+
 
     public int getHour() {
         return hour;

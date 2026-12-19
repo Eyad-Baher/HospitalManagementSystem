@@ -53,4 +53,8 @@ public abstract class State {
         return false;
     }
 
+    public boolean canReschedule() {
+        return false;
+    }
+
 }

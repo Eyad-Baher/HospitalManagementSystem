@@ -33,11 +33,11 @@ public class PatientSlot {
     private int arriveNum;
     private int priority;
 
+    private String status;
+
     public static final Comparator<PatientSlot> ORDER
             = Comparator.comparingInt(PatientSlot::getPriority)
                     .thenComparingInt(PatientSlot::getArriveNum);
-
-
 
     public PatientSlot(Patient arrivedPatient, Appointment appointment, int arriveHour, int arriveMin, int priority) {
         this.arrivedPatient = arrivedPatient;
@@ -125,9 +125,26 @@ public class PatientSlot {
     public void donePatient() {
         this.done
                 = this.getAppointment().completeAppointment();
+
     }
 
     public void callPatient() {
         this.called = true;
+    }
+
+    public String getStatus() {
+        if (done) {
+            return "Done";
+        }
+        if (notAnswered) {
+            return "No Response";
+        }
+        if (inConsultation) {
+            return "In Consultation";
+        }
+        if (called) {
+            return "Called";
+        }
+        return "Waiting";
     }
 }

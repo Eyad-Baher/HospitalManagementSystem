@@ -36,4 +36,9 @@ public class BookedState extends State {
         return true;
     }
 
+    @Override
+    public boolean canReschedule() {
+        return true;
+    }
+
 }

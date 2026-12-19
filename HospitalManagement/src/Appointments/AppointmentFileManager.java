@@ -10,7 +10,6 @@ import Patient.Patient;
 import Patient.PatientManager;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,6 +38,7 @@ public class AppointmentFileManager {
 
         Path patientAppDir = Paths.get("Patients", patientID, "appointments.csv");
         try {
+            Files.createDirectories(patientAppDir.getParent());      // folder may not exist yet
             BufferedWriter fwriter = Files.newBufferedWriter(patientAppDir);
 
             for (Appointment app : p.getPatientAppointments()) {
@@ -115,22 +115,11 @@ public class AppointmentFileManager {
                 day, month, year, hour, minute);
     }
 
-    public void saveAll() {
-        try {
-            BufferedWriter fwriter = new BufferedWriter(new FileWriter("AppointmentsAll.csv"));
-
-            for (Appointment app : AppointmentManager.getAppointments()) {
-
-                fwriter.write(toCSV(app));
-                fwriter.newLine();
-
-            }
-
-            fwriter.close();
-        } catch (IOException ex) {
-            System.getLogger(AppointmentFileManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+    // saves every patient's appointments, each into that patient's own file
+    public static void saveAll() {
+        for (Patient p : PatientManager.getPatients()) {
+            saveToPateintFile(p.getPatientId());
         }
-
     }
 
     public static void loadAll() {

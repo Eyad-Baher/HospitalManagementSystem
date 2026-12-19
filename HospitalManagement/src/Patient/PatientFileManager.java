@@ -65,6 +65,10 @@ public class PatientFileManager {
     public static void loadPatientDetails() {
         Path patientDataPath = Path.of("Patients", "PatientsData.csv");
         String[] idDetails = null;
+        if (!Files.exists(patientDataPath)) {
+            return;
+        }
+
         try {
             BufferedReader fReader = Files.newBufferedReader(patientDataPath);
             String line;

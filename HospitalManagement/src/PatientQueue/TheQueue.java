@@ -18,8 +18,13 @@ public class TheQueue {
 
     public PatientSlot callNext() {
         PatientSlot ps = patientQueue.poll();
+
         if (ps == null) {
             return null;
+        }
+
+        while (!ps.getAppointment().getAppointmentStatus().name().equals("CHECKED_IN")) {
+            ps = patientQueue.poll();
         }
         ps.callPatient();
         calledList.add(ps);
