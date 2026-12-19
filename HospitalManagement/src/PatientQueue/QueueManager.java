@@ -75,7 +75,7 @@ public class QueueManager {
     public static ArrayList<PatientSlot> getWaiting(String doctorId) {
         TheQueue q = queues.get(doctorId);
         if (q == null) {
-            return new ArrayList<>();          // unknown doctor: empty, without creating a queue
+            return new ArrayList<>();          
         }
         return q.getWaiting();
     }

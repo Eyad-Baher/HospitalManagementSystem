@@ -33,7 +33,6 @@ public class PatientSlot {
     private int arriveNum;
     private int priority;
 
-    // lower priority number is served first; ties go to whoever arrived first
     public static final Comparator<PatientSlot> ORDER
             = Comparator.comparingInt(PatientSlot::getPriority)
                     .thenComparingInt(PatientSlot::getArriveNum);
