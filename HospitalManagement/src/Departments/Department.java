@@ -51,7 +51,12 @@ public class Department {
     }
     
     public String getDepartmentId() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        //throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        return Id;
+    }
+    public String getDepartmentName()
+    {
+        return name;
     }
     
     public static int getIntegerId(String Id)
@@ -64,4 +69,6 @@ public class Department {
         int integerId =Integer.parseInt(splitId[1]);
         return integerId;
     }
+    
+    
 }

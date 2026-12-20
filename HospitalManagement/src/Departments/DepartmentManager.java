@@ -49,7 +49,7 @@ public class DepartmentManager {
         if(found==false)
         {
             //throw new DepartMentNotFoundException to be created later
-            
+            return;
         }
         else
         {
@@ -64,7 +64,7 @@ public class DepartmentManager {
             }
             
             if(inUse==true)
-            {/*throw departmentInUse expception*/}
+            {/*throw departmentInUse expception*/return;}
             depList.remove(toBeDeleted);
             //save to file
             DepartmentFileManager.saveToFile();
@@ -99,4 +99,20 @@ public class DepartmentManager {
         depList.add(dep); 
         
     }
+    
+    public static Department searchByName(String name) {
+        if (name == null) {
+            return null;
+        }
+        String wanted = name.trim().replaceAll("\\s+", " ");
+        for (Department d : depList) {
+            String current = d.getName().trim().replaceAll("\\s+", " ");
+            if (current.equalsIgnoreCase(wanted)) {
+                return d;
+            }
+        }
+        return null;
+    }
+    
+    
 }
