@@ -36,6 +36,8 @@ public class MainFrame extends javax.swing.JFrame {
         
         BillingInvoicesPanel billingInvoicesPanel= new BillingInvoicesPanel();
         contentPanel.add(billingInvoicesPanel, "Billing");
+        
+      
     }
 
     /**
