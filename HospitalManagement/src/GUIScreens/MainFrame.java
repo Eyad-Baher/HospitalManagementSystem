@@ -19,7 +19,7 @@ public class MainFrame extends javax.swing.JFrame {
         initComponents();
         contentPanel.add(new DasboardPanel(), "Over-View");
         overviewButton.setSelected(true);
-        setSize(1300, 750);
+        setSize(1300, 850);
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Over-View");
 
         PatientsPanel patientsPanel = new PatientsPanel();
@@ -32,7 +32,10 @@ public class MainFrame extends javax.swing.JFrame {
         contentPanel.add(patientsQueuePanel, "Patient Queue");
         
         ReportsPanel reportsPanel= new ReportsPanel();
-        contentPanel.add(reportsPanel, "Reports");   
+        contentPanel.add(reportsPanel, "Reports");
+        
+        BillingInvoicesPanel billingInvoicesPanel= new BillingInvoicesPanel();
+        contentPanel.add(billingInvoicesPanel, "Billing");
     }
 
     /**
@@ -51,7 +54,8 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton = new javax.swing.JToggleButton();
         reportsToggleButton = new javax.swing.JToggleButton();
         patientQueueToggleButton = new javax.swing.JToggleButton();
-        usernameLabel = new javax.swing.JLabel();
+        billingToggleButton = new javax.swing.JToggleButton();
+        userNameLabel = new javax.swing.JLabel();
         acessLevelLabel = new javax.swing.JLabel();
         logoutButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
@@ -67,6 +71,8 @@ public class MainFrame extends javax.swing.JFrame {
         overviewButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         overviewButton.setForeground(new java.awt.Color(255, 255, 255));
         overviewButton.setText("Over-View");
+        overviewButton.setMaximumSize(new java.awt.Dimension(104, 10));
+        overviewButton.setMinimumSize(new java.awt.Dimension(104, 10));
         overviewButton.addActionListener(this::overviewButtonActionPerformed);
         Sidebar.add(overviewButton);
 
@@ -75,6 +81,8 @@ public class MainFrame extends javax.swing.JFrame {
         patientsButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         patientsButton.setForeground(new java.awt.Color(255, 255, 255));
         patientsButton.setText("Patients");
+        patientsButton.setMaximumSize(new java.awt.Dimension(104, 10));
+        patientsButton.setMinimumSize(new java.awt.Dimension(104, 10));
         patientsButton.addActionListener(this::patientsButtonActionPerformed);
         Sidebar.add(patientsButton);
 
@@ -83,6 +91,8 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         appointmentsButton.setForeground(new java.awt.Color(255, 255, 255));
         appointmentsButton.setText("Appointments");
+        appointmentsButton.setMaximumSize(new java.awt.Dimension(104, 10));
+        appointmentsButton.setMinimumSize(new java.awt.Dimension(104, 10));
         appointmentsButton.addActionListener(this::appointmentsButtonActionPerformed);
         Sidebar.add(appointmentsButton);
 
@@ -91,6 +101,8 @@ public class MainFrame extends javax.swing.JFrame {
         reportsToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         reportsToggleButton.setForeground(new java.awt.Color(255, 255, 255));
         reportsToggleButton.setText("Reports");
+        reportsToggleButton.setMaximumSize(new java.awt.Dimension(104, 10));
+        reportsToggleButton.setMinimumSize(new java.awt.Dimension(104, 10));
         reportsToggleButton.addActionListener(this::reportsToggleButtonActionPerformed);
         Sidebar.add(reportsToggleButton);
 
@@ -99,25 +111,41 @@ public class MainFrame extends javax.swing.JFrame {
         patientQueueToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         patientQueueToggleButton.setForeground(new java.awt.Color(255, 255, 255));
         patientQueueToggleButton.setText("Patient Queue");
+        patientQueueToggleButton.setMaximumSize(new java.awt.Dimension(104, 10));
+        patientQueueToggleButton.setMinimumSize(new java.awt.Dimension(104, 10));
         patientQueueToggleButton.addActionListener(this::patientQueueToggleButtonActionPerformed);
         Sidebar.add(patientQueueToggleButton);
 
-        usernameLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        usernameLabel.setForeground(new java.awt.Color(255, 255, 255));
-        usernameLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        usernameLabel.setText("User-Name: ");
-        Sidebar.add(usernameLabel);
+        billingToggleButton.setBackground(new java.awt.Color(15, 42, 67));
+        buttonGroup1.add(billingToggleButton);
+        billingToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        billingToggleButton.setForeground(new java.awt.Color(255, 255, 255));
+        billingToggleButton.setText("Billing");
+        billingToggleButton.addActionListener(this::billingToggleButtonActionPerformed);
+        Sidebar.add(billingToggleButton);
+
+        userNameLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        userNameLabel.setForeground(new java.awt.Color(255, 255, 255));
+        userNameLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        userNameLabel.setText("User-Name: ");
+        userNameLabel.setMaximumSize(new java.awt.Dimension(104, 10));
+        userNameLabel.setMinimumSize(new java.awt.Dimension(104, 10));
+        Sidebar.add(userNameLabel);
 
         acessLevelLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         acessLevelLabel.setForeground(new java.awt.Color(255, 255, 255));
         acessLevelLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         acessLevelLabel.setText("Level:");
+        acessLevelLabel.setMaximumSize(new java.awt.Dimension(104, 10));
+        acessLevelLabel.setMinimumSize(new java.awt.Dimension(104, 10));
         Sidebar.add(acessLevelLabel);
 
         logoutButton.setBackground(new java.awt.Color(255, 0, 0));
         logoutButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         logoutButton.setForeground(new java.awt.Color(255, 255, 255));
         logoutButton.setText("Log-Out");
+        logoutButton.setMaximumSize(new java.awt.Dimension(104, 10));
+        logoutButton.setMinimumSize(new java.awt.Dimension(104, 10));
         logoutButton.addActionListener(this::logoutButtonActionPerformed);
         Sidebar.add(logoutButton);
 
@@ -159,6 +187,11 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_logoutButtonActionPerformed
 
+    private void billingToggleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_billingToggleButtonActionPerformed
+        // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Billing");
+    }//GEN-LAST:event_billingToggleButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -188,6 +221,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel Sidebar;
     private javax.swing.JLabel acessLevelLabel;
     private javax.swing.JToggleButton appointmentsButton;
+    private javax.swing.JToggleButton billingToggleButton;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton logoutButton;
@@ -195,6 +229,6 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JToggleButton patientQueueToggleButton;
     private javax.swing.JToggleButton patientsButton;
     private javax.swing.JToggleButton reportsToggleButton;
-    private javax.swing.JLabel usernameLabel;
+    private javax.swing.JLabel userNameLabel;
     // End of variables declaration//GEN-END:variables
 }
