@@ -49,8 +49,11 @@ public class MainFrame extends javax.swing.JFrame {
         overviewButton = new javax.swing.JToggleButton();
         patientsButton = new javax.swing.JToggleButton();
         appointmentsButton = new javax.swing.JToggleButton();
-        patientQueueToggleButton = new javax.swing.JToggleButton();
         reportsToggleButton = new javax.swing.JToggleButton();
+        patientQueueToggleButton = new javax.swing.JToggleButton();
+        usernameLabel = new javax.swing.JLabel();
+        acessLevelLabel = new javax.swing.JLabel();
+        logoutButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -83,6 +86,14 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.addActionListener(this::appointmentsButtonActionPerformed);
         Sidebar.add(appointmentsButton);
 
+        reportsToggleButton.setBackground(new java.awt.Color(15, 42, 67));
+        buttonGroup1.add(reportsToggleButton);
+        reportsToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        reportsToggleButton.setForeground(new java.awt.Color(255, 255, 255));
+        reportsToggleButton.setText("Reports");
+        reportsToggleButton.addActionListener(this::reportsToggleButtonActionPerformed);
+        Sidebar.add(reportsToggleButton);
+
         patientQueueToggleButton.setBackground(new java.awt.Color(15, 42, 67));
         buttonGroup1.add(patientQueueToggleButton);
         patientQueueToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
@@ -91,13 +102,24 @@ public class MainFrame extends javax.swing.JFrame {
         patientQueueToggleButton.addActionListener(this::patientQueueToggleButtonActionPerformed);
         Sidebar.add(patientQueueToggleButton);
 
-        reportsToggleButton.setBackground(new java.awt.Color(15, 42, 67));
-        buttonGroup1.add(reportsToggleButton);
-        reportsToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        reportsToggleButton.setForeground(new java.awt.Color(255, 255, 255));
-        reportsToggleButton.setText("Reports");
-        reportsToggleButton.addActionListener(this::reportsToggleButtonActionPerformed);
-        Sidebar.add(reportsToggleButton);
+        usernameLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        usernameLabel.setForeground(new java.awt.Color(255, 255, 255));
+        usernameLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        usernameLabel.setText("User-Name: ");
+        Sidebar.add(usernameLabel);
+
+        acessLevelLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        acessLevelLabel.setForeground(new java.awt.Color(255, 255, 255));
+        acessLevelLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        acessLevelLabel.setText("Level:");
+        Sidebar.add(acessLevelLabel);
+
+        logoutButton.setBackground(new java.awt.Color(255, 0, 0));
+        logoutButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        logoutButton.setForeground(new java.awt.Color(255, 255, 255));
+        logoutButton.setText("Log-Out");
+        logoutButton.addActionListener(this::logoutButtonActionPerformed);
+        Sidebar.add(logoutButton);
 
         getContentPane().add(Sidebar, java.awt.BorderLayout.LINE_START);
 
@@ -133,6 +155,10 @@ public class MainFrame extends javax.swing.JFrame {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Reports");
     }//GEN-LAST:event_reportsToggleButtonActionPerformed
 
+    private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_logoutButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -160,12 +186,15 @@ public class MainFrame extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel Sidebar;
+    private javax.swing.JLabel acessLevelLabel;
     private javax.swing.JToggleButton appointmentsButton;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel contentPanel;
+    private javax.swing.JButton logoutButton;
     private javax.swing.JToggleButton overviewButton;
     private javax.swing.JToggleButton patientQueueToggleButton;
     private javax.swing.JToggleButton patientsButton;
     private javax.swing.JToggleButton reportsToggleButton;
+    private javax.swing.JLabel usernameLabel;
     // End of variables declaration//GEN-END:variables
 }
