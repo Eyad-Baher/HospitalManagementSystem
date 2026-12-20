@@ -74,11 +74,19 @@ public class PatientFileManager {
             String line;
             while ((line = fReader.readLine()) != null) {
 
-                Patient p = parseDetails(line);
-                PatientManager.addPatient(p);
-                AppointmentFileManager.loadPatientAppointments(p.getPatientId());
-                idDetails = p.getPatientId().split("-");
+                if (line.isBlank()) {
+                    continue;                      // skip empty lines
+                }
 
+                try {
+                    Patient p = parseDetails(line);
+                    PatientManager.addPatient(p);
+                    AppointmentFileManager.loadPatientAppointments(p.getPatientId());
+                    idDetails = p.getPatientId().split("-");
+                } catch (RuntimeException ex) {
+                    System.getLogger(PatientFileManager.class.getName())
+                            .log(System.Logger.Level.WARNING, "Skipped bad patient line: " + line, ex);
+                }
             }
             if (idDetails != null) {
                 updatePatientCount(idDetails[1]);

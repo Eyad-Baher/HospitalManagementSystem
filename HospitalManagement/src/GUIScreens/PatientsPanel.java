@@ -4,6 +4,7 @@
  */
 package GUIScreens;
 
+import DasboardService.HospitalEvents;
 import Patient.Patient;
 import Patient.PatientManager;
 import java.util.regex.Pattern;
@@ -30,7 +31,9 @@ public class PatientsPanel extends javax.swing.JPanel {
         model = (DefaultTableModel) patientsTable.getModel();
         sorter = new TableRowSorter<>(model);   // no type on the left, uses the field
         patientsTable.setRowSorter(sorter);
+        patientsTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         fillTable();
+        HospitalEvents.subscribe(ev -> javax.swing.SwingUtilities.invokeLater(this::fillTable));
     }
 
     private void fillTable() {
@@ -70,6 +73,7 @@ public class PatientsPanel extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         showAllButton = new javax.swing.JButton();
         modifyPatientButton = new javax.swing.JButton();
+        deletePatientButton = new javax.swing.JButton();
 
         availablePatientsLabel.setFont(new java.awt.Font("Serif", 1, 36)); // NOI18N
         availablePatientsLabel.setText("All available patients");
@@ -138,6 +142,9 @@ public class PatientsPanel extends javax.swing.JPanel {
         modifyPatientButton.setText("Modify Patient");
         modifyPatientButton.addActionListener(this::modifyPatientButtonActionPerformed);
 
+        deletePatientButton.setText("Delete Patient");
+        deletePatientButton.addActionListener(this::deletePatientButtonActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -146,12 +153,10 @@ public class PatientsPanel extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(jScrollPane1))
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGap(20, 20, 20)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(availablePatientsLabel)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(326, 326, 326)
-                        .addComponent(availablePatientsLabel))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(20, 20, 20)
                         .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(dataSearchedForField, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -159,11 +164,13 @@ public class PatientsPanel extends javax.swing.JPanel {
                         .addComponent(searchButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(showAllButton, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(129, 129, 129)
-                        .addComponent(addEmployeeButton, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(45, 45, 45)
+                        .addComponent(deletePatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(addEmployeeButton, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(modifyPatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 121, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(43, Short.MAX_VALUE))
+                .addContainerGap(37, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -177,7 +184,8 @@ public class PatientsPanel extends javax.swing.JPanel {
                     .addComponent(addEmployeeButton, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel1)
                     .addComponent(showAllButton, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(modifyPatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(modifyPatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(deletePatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 524, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(41, Short.MAX_VALUE))
@@ -187,7 +195,7 @@ public class PatientsPanel extends javax.swing.JPanel {
     private void searchButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchButtonActionPerformed
         // TODO add your handling code here:
 
-        String patIdSearch = dataSearchedForField.getText();
+        String patIdSearch = dataSearchedForField.getText().toUpperCase();
 
         if (patIdSearch.isEmpty()) {
             sorter.setRowFilter(null);   // show all rows
@@ -240,16 +248,52 @@ public class PatientsPanel extends javax.swing.JPanel {
         java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
         ModifyPatientScreen modScreen = new ModifyPatientScreen(parent, true, patSelected);
         modScreen.setLocationRelativeTo(this);
-        modScreen.setVisible(true);   
-        fillTable();              
+        modScreen.setVisible(true);
+        fillTable();
 
     }//GEN-LAST:event_modifyPatientButtonActionPerformed
+
+    private void deletePatientButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deletePatientButtonActionPerformed
+        // TODO add your handling code here:
+
+        int viewRow = patientsTable.getSelectedRow();
+        if (viewRow == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select a patient first.");
+            return;
+        }
+
+        int modelRow = patientsTable.convertRowIndexToModel(viewRow);   
+        String id = model.getValueAt(modelRow, 0).toString();
+
+        int choice = javax.swing.JOptionPane.showConfirmDialog(this,
+                "Delete patient " + id + " and all of their appointments?",
+                "Delete Patient", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (choice != javax.swing.JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Appointments.AppointmentManager.getAppointments()
+                .removeIf(a -> a.getPatientID().equals(id));
+
+        boolean deleted = PatientManager.deletePatientByID(id);
+
+        try {
+            java.nio.file.Files.deleteIfExists(java.nio.file.Paths.get("Patients", id, "appointments.csv"));
+        } catch (java.io.IOException ex) {
+        }
+
+        if (deleted) {
+            fillTable();
+            javax.swing.JOptionPane.showMessageDialog(this, "Patient deleted.");
+        }
+    }//GEN-LAST:event_deletePatientButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addEmployeeButton;
     private javax.swing.JLabel availablePatientsLabel;
     private javax.swing.JTextField dataSearchedForField;
+    private javax.swing.JButton deletePatientButton;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JButton modifyPatientButton;

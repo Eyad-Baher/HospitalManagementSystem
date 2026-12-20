@@ -157,8 +157,8 @@ public class Patient {
         return patientAge;
     }
 
-    public void setPatientAge(int patientAge) {
-        this.patientAge = patientAge;
+    public void setPatientAge() {
+        this.patientAge = calcPatientAge();
     }
 
     public EmergencyContact getPatientEmergencyContact() {

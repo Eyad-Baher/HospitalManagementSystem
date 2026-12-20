@@ -499,6 +499,7 @@ public class PatientInfoWindow extends javax.swing.JFrame {
             PatientManager.addPatient(p);
             JOptionPane.showMessageDialog(this, "Patient saved successfully.");
             clear();
+            patientIDLabelIn.setText(Patient.generatePatientID());
         }
         
 
