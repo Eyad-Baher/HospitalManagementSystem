@@ -49,8 +49,8 @@ public class MainFrame extends javax.swing.JFrame {
         overviewButton = new javax.swing.JToggleButton();
         patientsButton = new javax.swing.JToggleButton();
         appointmentsButton = new javax.swing.JToggleButton();
-        jToggleButton1 = new javax.swing.JToggleButton();
-        jToggleButton2 = new javax.swing.JToggleButton();
+        patientQueueToggleButton = new javax.swing.JToggleButton();
+        reportsToggleButton = new javax.swing.JToggleButton();
         contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -83,19 +83,21 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.addActionListener(this::appointmentsButtonActionPerformed);
         Sidebar.add(appointmentsButton);
 
-        jToggleButton1.setBackground(new java.awt.Color(15, 42, 67));
-        jToggleButton1.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        jToggleButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jToggleButton1.setText("Patient Queue");
-        jToggleButton1.addActionListener(this::jToggleButton1ActionPerformed);
-        Sidebar.add(jToggleButton1);
+        patientQueueToggleButton.setBackground(new java.awt.Color(15, 42, 67));
+        buttonGroup1.add(patientQueueToggleButton);
+        patientQueueToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        patientQueueToggleButton.setForeground(new java.awt.Color(255, 255, 255));
+        patientQueueToggleButton.setText("Patient Queue");
+        patientQueueToggleButton.addActionListener(this::patientQueueToggleButtonActionPerformed);
+        Sidebar.add(patientQueueToggleButton);
 
-        jToggleButton2.setBackground(new java.awt.Color(15, 42, 67));
-        jToggleButton2.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        jToggleButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jToggleButton2.setText("Reports");
-        jToggleButton2.addActionListener(this::jToggleButton2ActionPerformed);
-        Sidebar.add(jToggleButton2);
+        reportsToggleButton.setBackground(new java.awt.Color(15, 42, 67));
+        buttonGroup1.add(reportsToggleButton);
+        reportsToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        reportsToggleButton.setForeground(new java.awt.Color(255, 255, 255));
+        reportsToggleButton.setText("Reports");
+        reportsToggleButton.addActionListener(this::reportsToggleButtonActionPerformed);
+        Sidebar.add(reportsToggleButton);
 
         getContentPane().add(Sidebar, java.awt.BorderLayout.LINE_START);
 
@@ -121,15 +123,15 @@ public class MainFrame extends javax.swing.JFrame {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "patients");
     }//GEN-LAST:event_patientsButtonActionPerformed
 
-    private void jToggleButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButton1ActionPerformed
+    private void patientQueueToggleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientQueueToggleButtonActionPerformed
         // TODO add your handling code here:
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Patient Queue");
-    }//GEN-LAST:event_jToggleButton1ActionPerformed
+    }//GEN-LAST:event_patientQueueToggleButtonActionPerformed
 
-    private void jToggleButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButton2ActionPerformed
+    private void reportsToggleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_reportsToggleButtonActionPerformed
         // TODO add your handling code here:
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Reports");
-    }//GEN-LAST:event_jToggleButton2ActionPerformed
+    }//GEN-LAST:event_reportsToggleButtonActionPerformed
 
     /**
      * @param args the command line arguments
@@ -161,9 +163,9 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JToggleButton appointmentsButton;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel contentPanel;
-    private javax.swing.JToggleButton jToggleButton1;
-    private javax.swing.JToggleButton jToggleButton2;
     private javax.swing.JToggleButton overviewButton;
+    private javax.swing.JToggleButton patientQueueToggleButton;
     private javax.swing.JToggleButton patientsButton;
+    private javax.swing.JToggleButton reportsToggleButton;
     // End of variables declaration//GEN-END:variables
 }

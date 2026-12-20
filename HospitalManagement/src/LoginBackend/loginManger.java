@@ -45,7 +45,7 @@ public class loginManger {
 
     public static boolean login(String username, String password) {
         User u = findUser(username);
-        if (u != null && password != null && u.getUserPass().equals(hash(password))) {
+        if (u != null && password != null && u.getUserPass().equals(password)) {
             correctUser = u;
             return true;
         }
@@ -60,7 +60,6 @@ public class loginManger {
         return correctUser != null;
     }
 
-    /** Creates a new user from a plain password. False if blank, has a comma, or the name is taken. */
     public static boolean register(String username, String password, int level) {
         if (username == null || password == null) {
             return false;
@@ -72,22 +71,10 @@ public class loginManger {
         if (findUser(username) != null) {
             return false;
         }
-        addUser(new User(username, hash(password), level));
+        addUser(new User(username, password, level));
         LoginFileManager.saveUsers();
         return true;
     }
 
-    private static String hash(String password) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] bytes = md.digest(password.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : bytes) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
-    }
+
 }

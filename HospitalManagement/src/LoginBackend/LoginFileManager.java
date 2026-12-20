@@ -37,8 +37,7 @@ public class LoginFileManager {
             }
         }
 
-        // First run (no file, or an empty one): create a default admin so somebody can log in.
-        // If the file has content that could not be read, we do NOT overwrite it.
+        
         if (loginManger.getUsers().isEmpty() && !hadContent) {
             loginManger.register("admin", "admin123", 1);
         }
