@@ -38,7 +38,7 @@ public class Invoice {
         if (invoiceId.startsWith("INV-")) {
             int num = Integer.parseInt(invoiceId.substring(4));
             if (num >= invCount) {
-                invCount = num;
+                invCount = num + 1;
             }
         }
     }

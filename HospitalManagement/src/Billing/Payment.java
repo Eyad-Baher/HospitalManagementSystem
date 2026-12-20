@@ -28,7 +28,7 @@ public class Payment {
         if (paymentId.startsWith("PAY-")) {
             int num = Integer.parseInt(paymentId.substring(4));
             if (num >= payCount) {
-                payCount = num;
+                payCount = num +1 ;
             }
         }    
     }

@@ -1,0 +1,298 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package GUIScreens;
+
+import Billing.BillingManager;
+import Billing.CardPayment;
+import Billing.CashPayment;
+import Billing.InsurancePayment;
+import Billing.Invoice;
+import Billing.InvoiceItem;
+import Billing.Payment;
+import Billing.PaymentStrategy;
+import java.util.ArrayList;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ *
+ * @author Lina Islam
+ */
+public class PaymentPanel extends javax.swing.JFrame {
+    
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PaymentPanel.class.getName());
+    private final String invoiceId;
+    private JLabel invoiceHeaderLabel = new JLabel();
+    private JLabel statusLabel = new JLabel();
+
+    private JLabel subtotalLabel = new JLabel();
+    private JLabel discountLabel = new JLabel();
+    private JLabel totalLabel = new JLabel();
+    private JLabel paidLabel = new JLabel();
+    private JLabel remainingLabel = new JLabel();
+
+// Payment information
+    private JTextField amountField = new JTextField();
+    private JTextArea paymentHistoryArea = new JTextArea(6, 20);
+
+    public PaymentPanel() {
+        this("");
+    }
+    /**
+     * Creates new form PaymentPanel
+     */
+    public PaymentPanel(String invoiceId) {
+
+        this.invoiceId = invoiceId;
+
+        initComponents();
+
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+
+        if (BillingManager.getInvoices().isEmpty()) {
+            BillingManager.load();
+        }
+
+        refreshView();
+    }
+    
+      private void refreshView() {
+
+        Invoice inv = BillingManager.searchInvoiceById(invoiceId);
+
+        if (inv == null) {
+            invoiceHeaderLabel.setText("Invoice not found");
+            processPaymentButton.setEnabled(false);
+            return;
+        }
+
+        invoiceHeaderLabel.setText(
+                "Invoice: " + inv.getInvoiceId()
+                + " | Patient: " + inv.getPatientId()
+                + " | Date: " + inv.getDate()
+        );
+
+        statusLabel.setText("Status: " + inv.getStatus());
+
+        subtotalLabel.setText("Subtotal: " + inv.getSubtotal());
+        discountLabel.setText("Discount: " + inv.getDiscount());
+        totalLabel.setText("Total: " + inv.getTotal());
+        paidLabel.setText("Paid: " + inv.getAmountPaid());
+        remainingLabel.setText("Remaining: " + inv.getBalance());
+
+        // Display invoice items
+        DefaultTableModel model =
+                (DefaultTableModel) InvoiceItemsTable.getModel();
+
+        model.setRowCount(0);
+
+        ArrayList<InvoiceItem> items =
+                BillingManager.getItemsOfInvoice(invoiceId);
+
+        for (InvoiceItem item : items) {
+            model.addRow(new Object[]{
+                item.getDescription(),
+                item.getQty(),
+                item.getUnitPrice(),
+                item.getAmount()
+            });
+        }
+
+        
+        StringBuilder history = new StringBuilder();
+
+        for (Payment p : BillingManager.getPaymentsOfInvoice(invoiceId)) {
+            history.append(p.getDate())
+                    .append(" | ")
+                    .append(p.getAmount())
+                    .append(" | ")
+                    .append(p.getMethod())
+                    .append("\n");
+        }
+
+        paymentHistoryArea.setText(history.toString());
+
+        amountField.setText(String.valueOf(inv.getBalance()));
+
+        processPaymentButton.setEnabled(
+                inv.getBalance() > 0 && !inv.getStatus().equals("PAID")
+        );
+    }
+    
+    private PaymentStrategy getSelectedStrategy() {
+
+        String method = paymentStrategyCB.getSelectedItem().toString();
+
+        if (method.equals("CASH")) {
+            return new CashPayment();
+        }
+
+        if (method.equals("CARD")) {
+            return new CardPayment();
+        }
+
+        if (method.equals("INSURANCE")) {
+            return new InsurancePayment();
+        }
+
+        return null;
+    }
+    
+    private void fillItemsTable(ArrayList<InvoiceItem> items) {
+        DefaultTableModel itemsModel = (DefaultTableModel) InvoiceItemsTable.getModel();
+        itemsModel.setRowCount(0);
+        for (InvoiceItem item : items) {
+            itemsModel.addRow(new Object[]{
+                item.getDescription(),
+                item.getQty(),
+                item.getUnitPrice(),
+                item.getAmount()
+            });
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jScrollPane1 = new javax.swing.JScrollPane();
+        InvoiceItemsTable = new javax.swing.JTable();
+        processPaymentButton = new javax.swing.JButton();
+        paymentStrategyCB = new javax.swing.JComboBox<>();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        InvoiceItemsTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Description", "Qty", "Unit Price", "Amount"
+            }
+        ));
+        jScrollPane1.setViewportView(InvoiceItemsTable);
+
+        processPaymentButton.setText("Process Payment");
+        processPaymentButton.addActionListener(this::processPaymentButtonActionPerformed);
+
+        paymentStrategyCB.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        paymentStrategyCB.addActionListener(this::paymentStrategyCBActionPerformed);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(41, 41, 41)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 106, Short.MAX_VALUE)
+                .addComponent(processPaymentButton)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(paymentStrategyCB, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(128, 128, 128))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(371, 371, 371)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(paymentStrategyCB, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(processPaymentButton))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(87, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 367, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(34, 34, 34))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void processPaymentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_processPaymentButtonActionPerformed
+         double amount;
+
+        try {
+            amount = Double.parseDouble(amountField.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Enter a valid amount.");
+            return;
+        }
+
+        PaymentStrategy strategy = getSelectedStrategy();
+
+        String error = BillingManager.recordPayment(
+                invoiceId, amount, strategy
+        );
+
+        if (error != null) {
+            JOptionPane.showMessageDialog(this, error);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(this, "Payment recorded successfully.");
+
+        refreshView();
+    }//GEN-LAST:event_processPaymentButtonActionPerformed
+
+    private void paymentStrategyCBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_paymentStrategyCBActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_paymentStrategyCBActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        BillingManager.load();
+
+    if (!BillingManager.getInvoices().isEmpty()) {
+        String id = BillingManager.getInvoices()
+                .get(0).getInvoiceId();
+
+        new PaymentPanel(id).setVisible(true);
+    }
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTable InvoiceItemsTable;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JComboBox<String> paymentStrategyCB;
+    private javax.swing.JButton processPaymentButton;
+    // End of variables declaration//GEN-END:variables
+
+
+
+
+    
+
+}
