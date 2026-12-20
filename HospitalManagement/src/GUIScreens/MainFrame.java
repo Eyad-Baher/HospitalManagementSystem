@@ -50,11 +50,12 @@ public class MainFrame extends javax.swing.JFrame {
     private void applyRole() {
         User user = loginManger.getCorrectUser();
         if (user == null) {
-            return;     // nobody logged in (a test class opened MainFrame directly)
+            return;     
         }
         Role role = RoleFactory.fromLevel(user.getLevel());
-        userNameLabel.setText("<html>Username:<br>" + user.getUsername() + "</html>");
-        acessLevelLabel.setText(role.getName());
+        acessLevelLabel.setText(
+                "<html>Username:<br>" + user.getUsername() + "<br>" + role.getName() + "</html>"
+        );
         overviewButton.setVisible(role.can(Access.OVERVIEW));
         patientsButton.setVisible(role.can(Access.PATIENTS));
         appointmentsButton.setVisible(role.can(Access.APPOINTMENTS));
@@ -83,7 +84,6 @@ public class MainFrame extends javax.swing.JFrame {
         patientQueueToggleButton = new javax.swing.JToggleButton();
         billingToggleButton = new javax.swing.JToggleButton();
         pharmacyToggleButton = new javax.swing.JToggleButton();
-        userNameLabel = new javax.swing.JLabel();
         acessLevelLabel = new javax.swing.JLabel();
         logoutButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
@@ -159,14 +159,6 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyToggleButton.setText("Pharmacy");
         pharmacyToggleButton.addActionListener(this::pharmacyToggleButtonActionPerformed);
         Sidebar.add(pharmacyToggleButton);
-
-        userNameLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        userNameLabel.setForeground(new java.awt.Color(255, 255, 255));
-        userNameLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        userNameLabel.setText("User-Name: ");
-        userNameLabel.setMaximumSize(new java.awt.Dimension(104, 10));
-        userNameLabel.setMinimumSize(new java.awt.Dimension(104, 10));
-        Sidebar.add(userNameLabel);
 
         acessLevelLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         acessLevelLabel.setForeground(new java.awt.Color(255, 255, 255));
@@ -276,6 +268,5 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JToggleButton patientsButton;
     private javax.swing.JToggleButton pharmacyToggleButton;
     private javax.swing.JToggleButton reportsToggleButton;
-    private javax.swing.JLabel userNameLabel;
     // End of variables declaration//GEN-END:variables
 }
