@@ -8,6 +8,10 @@ package GUIScreens;
  *
  * @author abdel
  */
+import LoginBackend.*;
+import java.awt.ComponentOrientation;
+import java.util.function.ToLongFunction;
+
 public class MainFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
@@ -24,21 +28,41 @@ public class MainFrame extends javax.swing.JFrame {
 
         PatientsPanel patientsPanel = new PatientsPanel();
         contentPanel.add(patientsPanel, "patients");
-        
+
         AppointmentsViewerPanel ApppointmentViewerPanel = new AppointmentsViewerPanel();
         contentPanel.add(ApppointmentViewerPanel, "Appointments");
-        
-        PatientsQueuePanel patientsQueuePanel= new PatientsQueuePanel();
+
+        PatientsQueuePanel patientsQueuePanel = new PatientsQueuePanel();
         contentPanel.add(patientsQueuePanel, "Patient Queue");
-        
-        ReportsPanel reportsPanel= new ReportsPanel();
+
+        ReportsPanel reportsPanel = new ReportsPanel();
         contentPanel.add(reportsPanel, "Reports");
-        
-        BillingInvoicesPanel billingInvoicesPanel= new BillingInvoicesPanel();
+
+        BillingInvoicesPanel billingInvoicesPanel = new BillingInvoicesPanel();
         contentPanel.add(billingInvoicesPanel, "Billing");
-        
-      PharmacyPanel pharmacyPanel= new PharmacyPanel();
+
+        PharmacyPanel pharmacyPanel = new PharmacyPanel();
         contentPanel.add(pharmacyPanel, "Pharmacy");
+
+        applyRole();
+    }
+
+    private void applyRole() {
+        User user = loginManger.getCorrectUser();
+        if (user == null) {
+            return;     // nobody logged in (a test class opened MainFrame directly)
+        }
+        Role role = RoleFactory.fromLevel(user.getLevel());
+        userNameLabel.setText("<html>Username:<br>" + user.getUsername() + "</html>");
+        acessLevelLabel.setText(role.getName());
+        overviewButton.setVisible(role.can(Access.OVERVIEW));
+        patientsButton.setVisible(role.can(Access.PATIENTS));
+        appointmentsButton.setVisible(role.can(Access.APPOINTMENTS));
+        patientQueueToggleButton.setVisible(role.can(Access.QUEUE));
+        pharmacyToggleButton.setVisible(role.can(Access.PHARMACY));
+        billingToggleButton.setVisible(role.can(Access.BILLING));
+        reportsToggleButton.setVisible(role.can(Access.REPORTS));
+
     }
 
     /**
@@ -177,7 +201,7 @@ public class MainFrame extends javax.swing.JFrame {
     private void appointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_appointmentsButtonActionPerformed
         // TODO add your handling code here:
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Appointments");
-        
+
     }//GEN-LAST:event_appointmentsButtonActionPerformed
 
     private void patientsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientsButtonActionPerformed
@@ -197,6 +221,11 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
         // TODO add your handling code here:
+        LoginScreen lg = new LoginScreen();
+        lg.setVisible(true);
+        dispose();
+
+
     }//GEN-LAST:event_logoutButtonActionPerformed
 
     private void billingToggleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_billingToggleButtonActionPerformed

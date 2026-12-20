@@ -8,6 +8,9 @@ package GUIScreens;
  *
  * @author abdel
  */
+import LoginBackend.*;
+import javax.swing.JOptionPane;
+
 public class LoginScreen extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginScreen.class.getName());
@@ -17,6 +20,8 @@ public class LoginScreen extends javax.swing.JFrame {
      */
     public LoginScreen() {
         initComponents();
+        passwordField.setText("");
+        getRootPane().setDefaultButton(loginButton);
     }
 
     /**
@@ -112,10 +117,35 @@ public class LoginScreen extends javax.swing.JFrame {
 
     private void loginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginButtonActionPerformed
         // TODO add your handling code here:
+
+        String username = usernameField.getText();
+        String password = new String(passwordField.getPassword());
+        
+        if (loginManger.login(username, password)) {
+            Role role = RoleFactory.currentRole();
+            if (role == null) {
+                loginManger.logout();
+                JOptionPane.showConfirmDialog(this, "This user has no role...Logging out..",
+                        "no role", JOptionPane.WARNING_MESSAGE);
+            } else {
+                new MainFrame().setVisible(true);
+                dispose();
+            }
+        } else {
+            int choice = JOptionPane.showConfirmDialog(this, "Invalid Credentials...Do you eant to try again", "invalid credentials", JOptionPane.YES_NO_OPTION);
+            
+            if (choice == JOptionPane.NO_OPTION) {
+                System.exit(0);
+            } else {
+                passwordField.setText("");
+            }
+        }
+
     }//GEN-LAST:event_loginButtonActionPerformed
 
     private void exitButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exitButtonActionPerformed
         // TODO add your handling code here:
+        System.exit(0);
     }//GEN-LAST:event_exitButtonActionPerformed
 
     /**

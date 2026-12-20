@@ -4,9 +4,8 @@
  */
 package hospitalmanagement;
 
-import Appointments.AppointmentFileManager;
-import GUIScreens.MainFrame;
-import Patient.PatientFileManager;
+import GUIScreens.LoginScreen;
+import RunSystemFascade.RunSystem;
 
 /**
  *
@@ -18,19 +17,8 @@ public class HospitalManagement {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-    // 1. departments and doctors first (teammate's loaders; add these when they exist)
-    // 2. patients
-    PatientFileManager.loadPatientDetails();
-    // 3. appointments (needs patients, doctors and departments already loaded)
-    AppointmentFileManager.loadAll();
+        RunSystem.start();
+        java.awt.EventQueue.invokeLater(() -> new LoginScreen().setVisible(true));
+    }
 
-    // save everything when the program closes
-    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-        PatientFileManager.saveAllPatients();
-        AppointmentFileManager.saveAll();
-    }));
-
-    java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
-}
-    
 }
