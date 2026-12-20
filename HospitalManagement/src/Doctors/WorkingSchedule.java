@@ -7,6 +7,7 @@ package Doctors;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Set;
 
 /**
@@ -14,7 +15,7 @@ import java.util.Set;
  * @author maria
  */
 public class WorkingSchedule {
-    private final int[] workingDays;
+    private int[] workingDays;
     private LocalTime startOfShift;
     private LocalTime endOfShift;
     
@@ -30,6 +31,18 @@ public class WorkingSchedule {
         this.workingDays=workingDays;
         this.startOfShift=startOfShift;
         this.endOfShift=endOfShift;
+    }
+
+    public int[] getWorkingDays() {
+        return workingDays;
+    }
+
+    public LocalTime getStartOfShift() {
+        return startOfShift;
+    }
+
+    public LocalTime getEndOfShift() {
+        return endOfShift;
     }
     
     public boolean isOnWorkingDay(LocalDate date)
@@ -52,11 +65,29 @@ public class WorkingSchedule {
         }
         
         LocalTime end = start.plusMinutes(duration);
-        if(start.compareTo(end)>=0)
+        if(start.compareTo(startOfShift)>=0 && end.compareTo(endOfShift)<=0)
         {
-            return false;
+            return true;
         }
-        return true;
+        return false;
     }
     
+    public ArrayList<LocalTime> generateSlots(LocalDate date, int duration)
+    {
+        ArrayList<LocalTime> slots = new ArrayList<>();
+        if(duration<=0 || !isOnWorkingDay(date))
+        {
+            return slots;
+        }
+        LocalTime start=startOfShift;
+        LocalTime end=start.plusMinutes(duration);
+        while(end.compareTo(endOfShift)<=0)
+        {
+            slots.add(start);
+            start=end;
+            end=start.plusMinutes(duration);
+        }
+        
+        return slots;
+    }
 }

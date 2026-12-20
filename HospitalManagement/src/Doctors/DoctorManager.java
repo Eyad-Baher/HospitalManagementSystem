@@ -18,7 +18,7 @@ public class DoctorManager {
         //throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
         for (Doctor d: DoctorManager.doctorList)
         {
-            if(d.getId()==doctorId)
+            if(d.getId().equals(doctorId))
                 return d;
         }
         return null;
@@ -44,6 +44,7 @@ public class DoctorManager {
     public static ArrayList<Doctor> getDoctorList() {
         return doctorList;
     }
+    
     
     
 }

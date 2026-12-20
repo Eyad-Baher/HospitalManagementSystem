@@ -84,7 +84,7 @@ public class Doctor {
         return consultationFee;
     }
 
-    public double getAppointmentDuration() {
+    public int getAppointmentDuration() {
         return appointmentDuration;
     }
 
