@@ -4,6 +4,7 @@
  */
 package Billing;
 
+import Appointments.Appointment;
 import DasboardService.Events;
 import DasboardService.HospitalEvents;
 import Pharmacy.PharmacyManager;
@@ -20,6 +21,9 @@ public class BillingManager {
     private static ArrayList<Invoice> invoices = new ArrayList<>();
     private static ArrayList<InvoiceItem> invoiceItems = new ArrayList<>();
     private static ArrayList<Payment> payments = new ArrayList<>();
+
+    /** Charged to the patient's invoice every time a consultation is finished. Change it here. */
+    public static final double CONSULTATION_FEE = 200.00;
 
     public static ArrayList<Invoice> getInvoices() {
         return invoices;
@@ -80,6 +84,110 @@ public class BillingManager {
             }
         }
         return result;
+    }
+
+    /** The patient's newest invoice that is not fully paid yet, or null. */
+    public static Invoice findOpenInvoice(String patientId) {
+        Invoice open = null;
+        for (Invoice inv : invoices) {
+            if (inv.getPatientId().equals(patientId) && !inv.getStatus().equals("PAID")) {
+                open = inv;                       // the list is in creation order, so the last one is the newest
+            }
+        }
+        return open;
+    }
+
+    /** True if some invoice item already carries this tag, e.g. "(A-1-21122026)" or "(RX-3)". */
+    private static boolean alreadyBilled(String prefix, String id) {
+        for (InvoiceItem i : invoiceItems) {
+            if (i.getDescription().startsWith(prefix) && i.getDescription().contains("(" + id + ")")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Adds the consultation fee of a finished appointment to the patient's open invoice
+     * (a new invoice is created when there is none). Safe to call twice for the same appointment.
+     * Returns an error message, or null when it worked.
+     */
+    public static String chargeConsultation(Appointment a) {
+        if (a == null) {
+            return "Appointment not found.";
+        }
+        if (alreadyBilled("Consultation", a.getAppointmentID())) {
+            return null;
+        }
+        Invoice inv = findOpenInvoice(a.getPatientID());
+        boolean created = false;
+        if (inv == null) {
+            inv = new Invoice(a.getPatientID(), 0, 0);
+            invoices.add(inv);
+            created = true;
+        }
+        double oldSubtotal = inv.getSubtotal();
+        String oldStatus = inv.getStatus();
+        InvoiceItem item = new InvoiceItem(inv.getInvoiceId(),
+                "Consultation (" + a.getAppointmentID() + ")", 1, CONSULTATION_FEE);
+        invoiceItems.add(item);
+        inv.setSubtotal(calculateSubtotal(inv.getInvoiceId()));
+        refreshStatus(inv);
+        if (!(BillingFileManager.saveAllInvoices() && BillingFileManager.saveAllInvoiceItems())) {
+            invoiceItems.remove(item);
+            if (created) {
+                invoices.remove(inv);
+            } else {
+                inv.setSubtotal(oldSubtotal);
+                inv.setStatus(oldStatus);
+            }
+            return "Could not save the data. The consultation was not billed.";
+        }
+        HospitalEvents.publish(new Events("Consultation charged on " + inv.getInvoiceId(),
+                Events.LEVEL_ACTIVITY, Events.LEVEL_COUNTERS));
+        return null;
+    }
+
+    /**
+     * Puts a fully dispensed prescription on the patient's open invoice (creating one if needed).
+     * Safe to call twice for the same prescription. Returns an error message, or null.
+     */
+    public static String billPrescription(Prescription p) {
+        if (p == null) {
+            return "Prescription not found.";
+        }
+        if (alreadyBilled("Medication", p.getPrescriptionId())) {
+            return null;
+        }
+        Invoice inv = findOpenInvoice(p.getPatientId());
+        boolean created = false;
+        if (inv == null) {
+            inv = new Invoice(p.getPatientId(), 0, 0);
+            invoices.add(inv);
+            created = true;
+        }
+        String error = addMedicationCharges(inv.getInvoiceId(), p.getPrescriptionId());
+        if (error != null && created) {
+            invoices.remove(inv);
+        }
+        return error;
+    }
+
+    /** Removes every invoice, invoice item and payment of a patient (used when the patient is deleted). */
+    public static void deleteForPatient(String patientId) {
+        ArrayList<String> ids = new ArrayList<>();
+        for (Invoice inv : invoices) {
+            if (inv.getPatientId().equals(patientId)) {
+                ids.add(inv.getInvoiceId());
+            }
+        }
+        if (ids.isEmpty()) {
+            return;
+        }
+        invoices.removeIf(i -> ids.contains(i.getInvoiceId()));
+        invoiceItems.removeIf(i -> ids.contains(i.getInvoiceId()));
+        payments.removeIf(p -> ids.contains(p.getInvoiceId()));
+        BillingFileManager.saveAll();
     }
 
     public static String addMedicationCharges(String invoiceId, String prescriptionId) {

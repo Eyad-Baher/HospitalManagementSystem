@@ -386,6 +386,18 @@ public class PatientsQueuePanel extends javax.swing.JPanel implements DataChange
 
         if (!ok) {
             message("Patient must start consultation first");
+            return;
+        }
+
+        int write = JOptionPane.showConfirmDialog(this,
+                "Consultation finished and billed.\nWrite a prescription for "
+                + ps.getArrivedPatient().getPatientFirstName() + " "
+                + ps.getArrivedPatient().getPatientLastName() + "?",
+                "Prescription", JOptionPane.YES_NO_OPTION);
+        if (write == JOptionPane.YES_OPTION) {
+            java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+            new PrescriptionWindow(parent, ps.getArrivedPatient(),
+                    ps.getAppointment().getAppointmentDoctor().getDoctorId()).setVisible(true);
         }
 
     }//GEN-LAST:event_FinishButtonActionPerformed

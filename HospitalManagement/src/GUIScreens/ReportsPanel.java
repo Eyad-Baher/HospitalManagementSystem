@@ -9,6 +9,8 @@ import Appointments.Appointment;
 import Appointments.AppointmentManager;
 import Patient.Patient;
 import Patient.PatientManager;
+import Billing.BillingManager;
+import Billing.Payment;
 import Pharmacy.PharmacyManager;
 import Pharmacy.Prescription;
 import Pharmacy.PrescriptionItem;
@@ -126,7 +128,6 @@ public class ReportsPanel extends javax.swing.JPanel {
         LocalDate date = LocalDate.of(year, month, day);
         treatmentModel.setRowCount(0);
         int itemsSold = 0;
-        double revenue = 0;
         for (Prescription rx : PharmacyManager.getPrescriptions()) {
             if (!rx.getDate().equals(date)) {
                 continue;
@@ -141,9 +142,16 @@ public class ReportsPanel extends javax.swing.JPanel {
             double cost = PharmacyManager.getDispensedCost(rx);
             treatmentModel.addRow(new Object[]{rx.getPrescriptionId(), rx.getPatientId(), qty, String.format("%.2f", cost)});
             itemsSold += qty;
-            revenue += cost;
         }
         itemsSoldLabelCount.setText(String.valueOf(itemsSold));
+
+        // revenue = money actually received that day (same rule as the dashboard's "Revenue Today")
+        double revenue = 0;
+        for (Payment pay : BillingManager.getPayments()) {
+            if (pay.getDate().equals(date)) {
+                revenue += pay.getAmount();
+            }
+        }
         totalRevenueLabelCount.setText(String.format("%.2f", revenue));
     }
 

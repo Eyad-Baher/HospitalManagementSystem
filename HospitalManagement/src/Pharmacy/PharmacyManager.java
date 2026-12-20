@@ -4,7 +4,9 @@
  */
 package Pharmacy;
 
+import Billing.BillingManager;
 import DasboardService.Events;
+import Patient.PatientManager;
 import DasboardService.HospitalEvents;
 import java.util.ArrayList;
 
@@ -153,7 +155,63 @@ public class PharmacyManager {
         }
         HospitalEvents.publish(new Events("Dispensed " + quantity + " x " + item.getMedicationName()
                 + " (" + prescriptionId + ")", Events.LEVEL_ACTIVITY, Events.LEVEL_COUNTERS));
+        if (p.getPresStatus().equals("DISPENSED")) {          // fully dispensed -> goes on the patient's invoice
+            String billingError = BillingManager.billPrescription(p);
+            if (billingError != null) {
+                System.err.println("Billing: " + billingError);
+            }
+        }
         return null;
+    }
+
+    /**
+     * Creates a new PENDING prescription (this is what the doctor does after a consultation).
+     * Returns an error message, or null when it was saved.
+     */
+    public static String addPrescription(String patientId, String doctorId, ArrayList<PrescriptionItem> items) {
+        if (PatientManager.searchById(patientId) == null) {
+            return "Patient not found.";
+        }
+        if (doctorId == null || doctorId.isBlank()) {
+            return "Doctor is required.";
+        }
+        if (items == null || items.isEmpty()) {
+            return "Add at least one medication.";
+        }
+        ArrayList<String> seen = new ArrayList<>();
+        for (PrescriptionItem i : items) {
+            if (searchMedicationById(i.getMedicationID()) == null) {
+                return i.getMedicationName() + " is not in the inventory.";
+            }
+            if (i.getPrescribedQty() <= 0) {
+                return "Quantity must be greater than 0 for " + i.getMedicationName() + ".";
+            }
+            if (seen.contains(i.getMedicationID())) {
+                return i.getMedicationName() + " is on the prescription twice.";
+            }
+            seen.add(i.getMedicationID());
+            for (String text : new String[]{i.getDosage(), i.getFrequency(), i.getDuration(), i.getInstructions()}) {
+                if (text.contains(",")) {
+                    return "Dosage, frequency, duration and instructions cannot contain commas.";
+                }
+            }
+        }
+        Prescription rx = new Prescription(patientId, doctorId, items);
+        prescriptions.add(rx);
+        if (!PharmacyFileManager.saveAllPrescriptions()) {
+            prescriptions.remove(rx);
+            return "Could not save the data. The prescription was not created.";
+        }
+        HospitalEvents.publish(new Events("Prescription " + rx.getPrescriptionId() + " created for " + patientId,
+                Events.LEVEL_ACTIVITY));
+        return null;
+    }
+
+    /** Removes every prescription of a patient (used when the patient is deleted). */
+    public static void deleteForPatient(String patientId) {
+        if (prescriptions.removeIf(p -> p.getPatientId().equals(patientId))) {
+            PharmacyFileManager.saveAllPrescriptions();
+        }
     }
 
     public static String rejectPrescription(String prescriptionId, String reason) {

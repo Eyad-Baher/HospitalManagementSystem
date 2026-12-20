@@ -82,6 +82,10 @@ public class QueueManager {
             HospitalEvents.publish(new Events(ps.getPatientSlotToken() + " finished the consultation",
                     Events.LEVEL_ACTIVITY, Events.LEVEL_SCHEDULE, Events.LEVEL_COUNTERS));
             AppointmentManager.saveFor(ps.getAppointment().getPatientID());
+            String billingError = Billing.BillingManager.chargeConsultation(ps.getAppointment());
+            if (billingError != null) {
+                System.err.println("Billing: " + billingError);
+            }
         }
 
         return ok;

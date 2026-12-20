@@ -267,7 +267,7 @@ public class PatientsPanel extends javax.swing.JPanel {
         String id = model.getValueAt(modelRow, 0).toString();
 
         int choice = javax.swing.JOptionPane.showConfirmDialog(this,
-                "Delete patient " + id + " and all of their appointments?",
+                "Delete patient " + id + " and all of their appointments, invoices, payments and prescriptions?",
                 "Delete Patient", javax.swing.JOptionPane.YES_NO_OPTION);
         if (choice != javax.swing.JOptionPane.YES_OPTION) {
             return;
@@ -275,6 +275,8 @@ public class PatientsPanel extends javax.swing.JPanel {
 
         Appointments.AppointmentManager.getAppointments()
                 .removeIf(a -> a.getPatientID().equals(id));
+        Billing.BillingManager.deleteForPatient(id);
+        Pharmacy.PharmacyManager.deleteForPatient(id);
 
         boolean deleted = PatientManager.deletePatientByID(id);
 
