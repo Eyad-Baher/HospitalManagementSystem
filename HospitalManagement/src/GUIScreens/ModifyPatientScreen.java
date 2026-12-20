@@ -3,17 +3,19 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
  */
 package GUIScreens;
+
 import Contacts.EmergencyContact;
 import Patient.*;
 import TimeManager.AllTimeManager;
 import Validations.FrontValidation;
 import javax.swing.JOptionPane;
+
 /**
  *
  * @author HP
  */
 public class ModifyPatientScreen extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ModifyPatientScreen.class.getName());
 
     /**
@@ -29,10 +31,47 @@ public class ModifyPatientScreen extends javax.swing.JDialog {
     private int patientYear;
     private int patientAge;
     private EmergencyContact patientEmergencyContact;
-    
-    public ModifyPatientScreen(java.awt.Frame parent, boolean modal) {
+
+    private Patient patient;
+
+    public ModifyPatientScreen(java.awt.Frame parent, boolean modal, Patient patient) {
         super(parent, modal);
         initComponents();
+        this.patient = patient;
+
+        fillDateComboBoxes();
+
+        // text fields
+        patientIDLabelIn.setText(String.valueOf(patient.getPatientId()));  // overrides the generated ID
+        patientFirstNameField.setText(patient.getPatientFirstName());
+        patientLastNameField.setText(patient.getPatientLastName());
+        phoneNumberField.setText(patient.getPatientPhone());
+        adressField.setText(patient.getPatientAddress());
+
+        // date of birth: year, then month, then day last
+        yearComboBox.setSelectedItem(String.valueOf(patient.getPatientYear()));
+        monthComboBox.setSelectedIndex(patient.getPatientMonth() - 1);   // January = index 0
+        dayComboBox.setSelectedItem(String.valueOf(patient.getPatientDay()));
+
+        // emergency contact
+        emergencyContactNameField.setText(patient.getPatientEmergencyContact().getContactname());
+        emergencyContactNumberField.setText(patient.getPatientEmergencyContact().getContactNumber());
+    }
+
+    private void fillDateComboBoxes() {
+        yearComboBox.removeAllItems();
+        for (int i = AllTimeManager.getYear(); i >= 1900; i--) {
+            yearComboBox.addItem(String.valueOf(i));
+        }
+
+        monthComboBox.removeAllItems();
+        String[] months = {"January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"};
+        for (String m : months) {
+            monthComboBox.addItem(m);
+        }
+
+        updateDays();   // builds the day list for the selected month/year
     }
 
     /**
@@ -401,26 +440,25 @@ public class ModifyPatientScreen extends javax.swing.JDialog {
 
         // Adjust to match your EmergencyContact constructor
         patientEmergencyContact = new EmergencyContact(
-            emergencyContactNameField.getText().trim(),
-            emergencyContactNumberField.getText().trim());
+                emergencyContactNameField.getText().trim(),
+                emergencyContactNumberField.getText().trim());
 
-        int choice = JOptionPane.showConfirmDialog(this, "Are you sure you want to create patient?", "Create Patient", JOptionPane.YES_NO_OPTION);
+        int choice = JOptionPane.showConfirmDialog(this, "Are you sure you want to save changes?",
+                "Modify Patient", JOptionPane.YES_NO_OPTION);
 
         if (choice == JOptionPane.YES_OPTION) {
-            Patient p = new PatientBuilder()
-            .setPatientFirstName(patientFirstNameField.getText().trim())
-            .setPatientLastName(patientLastNameField.getText().trim())
-            .setPatientPhone(phoneNumberField.getText().trim())
-            .setPatientAddress(adressField.getText().trim())
-            .setPatientDay(day)
-            .setPatientMonth(month)
-            .setPatientYear(year)
-            .setPatientEmergencyContact(new EmergencyContact(
-                emergencyContactNameField.getText().trim(),
-                emergencyContactNumberField.getText().trim()))
-        .buildnewPatient();
-        PatientManager.addPatient(p);
-        JOptionPane.showMessageDialog(this, "Patient saved successfully.");
+            patient.setPatientFirstName(patientFirstName);
+            patient.setPatientLastName(patientLastName);
+            patient.setPatientPhone(patientPhone);
+            patient.setPatientAddress(patientAddress);
+            patient.setPatientDay(day);
+            patient.setPatientMonth(month);
+            patient.setPatientYear(year);
+            patient.setPatientEmergencyContact(patientEmergencyContact);
+
+            PatientFileManager.saveAllPatients();
+
+            JOptionPane.showMessageDialog(this, "Patient updated successfully.");
 
         }
 
@@ -429,7 +467,7 @@ public class ModifyPatientScreen extends javax.swing.JDialog {
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
         // TODO add your handling code here:
         int x = JOptionPane.showConfirmDialog(this, "Are you sure you want to clear all?",
-            "Clear all", JOptionPane.YES_NO_OPTION);
+                "Clear all", JOptionPane.YES_NO_OPTION);
 
         if (x == JOptionPane.YES_OPTION) {
             clear();
@@ -439,39 +477,7 @@ public class ModifyPatientScreen extends javax.swing.JDialog {
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                ModifyPatientScreen dialog = new ModifyPatientScreen(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
+ 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel DOBLabel;
@@ -501,14 +507,14 @@ public class ModifyPatientScreen extends javax.swing.JDialog {
     private javax.swing.JComboBox<String> yearComboBox;
     // End of variables declaration//GEN-END:variables
 
-private void updateDays() {
-        
+    private void updateDays() {
+
         if (monthComboBox.getSelectedItem() == null) {
             return;
         }
         int oldDay = dayComboBox.getSelectedIndex();
         dayComboBox.removeAllItems();
-        
+
         for (int i = 1; i <= 31; i++) {
             if ((monthComboBox.getSelectedItem().equals("September") || monthComboBox.getSelectedItem().equals("April") || monthComboBox.getSelectedItem().equals("June") || monthComboBox.getSelectedItem().equals("November")) && i > 30) {
                 break;
@@ -518,19 +524,19 @@ private void updateDays() {
                     break;
                 } else if (i > 28 && year % 4 != 0) {
                     break;
-                    
+
                 }
             }
             dayComboBox.addItem(String.valueOf(i));
         }
-        
+
         if (oldDay >= 0) {
             dayComboBox.setSelectedIndex(Math.min(oldDay, dayComboBox.getItemCount() - 1));
         }
 
-}
+    }
 
- public void clear() {
+    public void clear() {
         patientFirstNameField.setText("");
         patientLastNameField.setText("");
         phoneNumberField.setText("");
