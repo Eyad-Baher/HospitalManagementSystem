@@ -10,6 +10,40 @@ package Departments;
  */
 public class Department {
 
+    private final String Id;
+    private String name;
+    private static int departmentCount=0;
+
+    public Department(String name) {
+        this.name = name;
+        this.Id=generateDepId();
+        departmentCount++;
+    }
+    
+    public Department(String Id, String name)
+    {
+        this.Id=Id;
+        this.name=name;
+    }
+    
+    public static String generateDepId()
+    {
+        String Id="Dep-"+departmentCount;
+        return Id;
+    }
+
+    public String getId() {
+        return Id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+    
     public String getDepartmentId() {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
