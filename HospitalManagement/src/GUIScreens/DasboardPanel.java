@@ -8,13 +8,110 @@ package GUIScreens;
  *
  * @author abdel
  */
+import Appointments.*;
+import DasboardService.*;
+import Patient.*;
+import PatientQueue.QueueManager;
+import Pharmacy.*;
+import java.time.LocalDate;
+import java.util.*;
+import javax.swing.SwingUtilities;
+import javax.swing.table.DefaultTableModel;
+
 public class DasboardPanel extends javax.swing.JPanel {
 
     /**
      * Creates new form DasboardPanel
      */
+    private final ActivityLog log = new ActivityLog();
+
     public DasboardPanel() {
         initComponents();
+        log.start();
+        HospitalEvents.subscribe(ev -> SwingUtilities.invokeLater(() -> onEvent(ev)));
+        refreshCounters();
+        refreshSchedule();
+        refreshActivity();
+    }
+
+    private void onEvent(Events ev) {
+        if (ev.hasLevel(Events.LEVEL_COUNTERS)) {
+            refreshCounters();
+        }
+        if (ev.hasLevel(Events.LEVEL_SCHEDULE)) {
+            refreshSchedule();
+        }
+        if (ev.hasLevel(Events.LEVEL_ACTIVITY)) {
+            refreshActivity();
+        }
+    }
+
+    private void refreshActivity() {
+        DefaultTableModel m = (DefaultTableModel) recentActivityTable.getModel();
+        m.setRowCount(0);
+        for (String e : log.getrecent(10)) {
+            String[] parts = e.split(": ", 2);
+            m.addRow(parts);
+        }
+    }
+
+    private ArrayList<Appointment> todaysAppointments() {
+        LocalDate t = LocalDate.now();
+        return AppointmentManager.getByDay(t.getDayOfMonth(), t.getMonthValue(), t.getYear());
+    }
+
+    private void refreshSchedule() {
+        DefaultTableModel m = (DefaultTableModel) todaysScheduleTable.getModel();
+        m.setRowCount(0);
+
+        ArrayList<Appointment> today = todaysAppointments();
+        today.sort(Comparator.comparingInt(Appointment::getHour)
+                .thenComparingInt(Appointment::getMinute));
+
+        for (Appointment a : today) {
+            Patient p = PatientManager.searchById(a.getPatientID());
+            String patientName = (p == null) ? a.getPatientID()
+                    : p.getPatientFirstName() + " " + p.getPatientLastName();
+
+            m.addRow(new Object[]{
+                String.format("%02d:%02d", a.getHour(), a.getMinute()),
+                "-", // TODO: a.getAppointmentDoctor().getDoctorName()
+                patientName,
+                "-", // TODO: a.getAppointmentDepDoctor().getDepartmentName()
+                a.getAppointmentStatus().name()
+            });
+        }
+    }
+
+    private void refreshCounters() {
+        int booked = 0;
+        HashSet<String> arrived = new HashSet<>();
+
+        for (Appointment a : todaysAppointments()) {
+            String s = a.getAppointmentStatus().name();
+            if (!s.equals("CANCELLED")) {
+                booked++;
+            }
+            if (s.equals("CHECKED_IN") || s.equals("IN_PROGRESS") || s.equals("COMPLETED")) {
+                arrived.add(a.getPatientID());
+            }
+        }
+
+        appointmentsLabel.setText("<html><center>Appointments<br>" + booked + "</center></html>");
+        patientsTodayLabel3.setText("<html><center>Patients Today<br>" + arrived.size() + "</center></html>");
+        waitingQueueLabel.setText("<html><center>Waiting Queue<br>" + QueueManager.countWaiting() + "</center></html>");
+        revenueTodayLabel.setText("<html><center>Revenue Today<br>" + String.format("%.2f", revenueToday()) + "</center></html>");
+    }
+
+    private double revenueToday() {
+        double total = 0;
+        LocalDate today = LocalDate.now();
+        for (Prescription p : PharmacyManager.getPrescriptions()) {
+            if (p.getDate().equals(today)) {
+                total += PharmacyManager.getDispensedCost(p);
+            }
+        }
+        return total;
     }
 
     /**
@@ -101,7 +198,7 @@ public class DasboardPanel extends javax.swing.JPanel {
                 {null, null}
             },
             new String [] {
-                "Title 1", "Title 2"
+                "Time", "Event"
             }
         ) {
             boolean[] canEdit = new boolean [] {
