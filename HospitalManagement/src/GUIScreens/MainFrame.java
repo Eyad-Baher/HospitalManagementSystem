@@ -55,6 +55,7 @@ public class MainFrame extends javax.swing.JFrame {
         reportsToggleButton = new javax.swing.JToggleButton();
         patientQueueToggleButton = new javax.swing.JToggleButton();
         billingToggleButton = new javax.swing.JToggleButton();
+        pharmacyToggleButton = new javax.swing.JToggleButton();
         userNameLabel = new javax.swing.JLabel();
         acessLevelLabel = new javax.swing.JLabel();
         logoutButton = new javax.swing.JButton();
@@ -124,6 +125,13 @@ public class MainFrame extends javax.swing.JFrame {
         billingToggleButton.addActionListener(this::billingToggleButtonActionPerformed);
         Sidebar.add(billingToggleButton);
 
+        pharmacyToggleButton.setBackground(new java.awt.Color(15, 42, 67));
+        pharmacyToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        pharmacyToggleButton.setForeground(new java.awt.Color(255, 255, 255));
+        pharmacyToggleButton.setText("Pharmacy");
+        pharmacyToggleButton.addActionListener(this::pharmacyToggleButtonActionPerformed);
+        Sidebar.add(pharmacyToggleButton);
+
         userNameLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         userNameLabel.setForeground(new java.awt.Color(255, 255, 255));
         userNameLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -192,6 +200,10 @@ public class MainFrame extends javax.swing.JFrame {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Billing");
     }//GEN-LAST:event_billingToggleButtonActionPerformed
 
+    private void pharmacyToggleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_pharmacyToggleButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_pharmacyToggleButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -228,6 +240,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JToggleButton overviewButton;
     private javax.swing.JToggleButton patientQueueToggleButton;
     private javax.swing.JToggleButton patientsButton;
+    private javax.swing.JToggleButton pharmacyToggleButton;
     private javax.swing.JToggleButton reportsToggleButton;
     private javax.swing.JLabel userNameLabel;
     // End of variables declaration//GEN-END:variables
