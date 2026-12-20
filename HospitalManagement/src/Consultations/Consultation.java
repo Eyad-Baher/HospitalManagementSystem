@@ -26,6 +26,10 @@ public class Consultation {
 
     public Consultation(String Id, String patientId, String appointmentId, Doctor doctor, String symptoms, Vitals vitals, String diagnosis, Test testRequest, String prescriptionId, LocalDate completedOn) {
         this.Id = Id;
+        if(getIntegerId(Id)>consultationCount)
+        {
+            consultationCount=getIntegerId(Id);
+        }
         this.patientId = patientId;
         this.appointmentId = appointmentId;
         this.doctor = doctor;
@@ -103,4 +107,29 @@ public class Consultation {
     {
         return "C-"+consultationCount;
     }  
+    
+    public static int getIntegerId(String Id)
+    {
+        if(Id==null)
+        {
+            return -1;
+        }
+        String[] splitId=Id.trim().split("-");
+        int integerId =Integer.parseInt(splitId[1]);
+        return integerId;
+    }
+    
+    public boolean isCompleted()
+    {
+        if (completedOn!=null)
+            return true;
+        return false;
+    }
+    
+    void markCompleted(LocalDate d)
+    {
+        this.completedOn=d;
+    }
+    
+    
 }

@@ -22,7 +22,7 @@ public class Test {
         return testName;
     }
 
-    public String getNotes() {
+    public String getTestNotes() {
         return notes;
     }
     

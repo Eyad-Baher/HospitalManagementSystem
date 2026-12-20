@@ -24,6 +24,11 @@ public class ConsultationBuilder {
     private String prescriptionId;
     private LocalDate completedOn;
     
+    public ConsultationBuilder setId(String Id)
+    {
+        this.Id=Id;
+        return this;
+    }
     
     public ConsultationBuilder setPatientId(String patientId)
     {
@@ -61,7 +66,7 @@ public class ConsultationBuilder {
         return this;
     }
     
-    public ConsultationBuilder setTestRequet(Test testRequest)
+    public ConsultationBuilder setTestRequest(Test testRequest)
     {
         this.testRequest=testRequest;
         return this;
@@ -73,8 +78,19 @@ public class ConsultationBuilder {
         return this;
     }
     
+    public ConsultationBuilder setDateCompleted(LocalDate completedOn)
+    {
+        this.completedOn=completedOn;
+        return this;
+    }
+    
     public Consultation build()
     {
         return new Consultation( patientId, appointmentId,  doctor, symptoms, vitals, diagnosis, testRequest, prescriptionId, completedOn);
+    }
+    
+    public Consultation buildForFile()
+    {
+        return new Consultation(Id, patientId, appointmentId,  doctor, symptoms, vitals, diagnosis, testRequest, prescriptionId, completedOn);
     }
 }
