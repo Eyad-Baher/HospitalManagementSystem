@@ -67,6 +67,36 @@ public class DepartmentManager {
             {/*throw departmentInUse expception*/}
             depList.remove(toBeDeleted);
             //save to file
+            DepartmentFileManager.saveToFile();
         }
+    }
+    
+    public static boolean addDepartment(String name)
+    {
+        if(name==null || name.trim().equals(""))
+            return false;
+        else
+        {
+            name=name.trim();
+            for(Department dep:depList)
+            {
+                if(name.equalsIgnoreCase(dep.getName()))
+                    return false;
+            }
+        }
+        
+        Department newDepartment = new Department(name );
+        depList.add(newDepartment);
+        DepartmentFileManager.saveToFile();
+        return true;
+    }
+    
+    public static void loadDepartment(String Id, String name){
+        
+        if(name==null || name.trim().equals(""))
+            return;
+        Department dep = new Department(Id, name);
+        depList.add(dep); 
+        
     }
 }
