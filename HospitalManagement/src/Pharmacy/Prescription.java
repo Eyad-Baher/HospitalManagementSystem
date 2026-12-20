@@ -24,7 +24,7 @@ public class Prescription {
 
     
     public Prescription(String patientId, String doctorId, ArrayList<PrescriptionItem> items) {
-        this("RX-" + presCount++, patientId, doctorId, LocalDate.now(),"PENDING", "", items);
+        this("RX-" + ++presCount, patientId, doctorId, LocalDate.now(),"PENDING", "", items);
     }
 
     public Prescription(String prescriptionId, String patientId, String doctorId,LocalDate date, String status,String rejectionReason, ArrayList<PrescriptionItem> items) {
@@ -39,7 +39,7 @@ public class Prescription {
         if (prescriptionId.startsWith("RX-")) {
             int num = Integer.parseInt(prescriptionId.substring(3));
             if (num >= presCount) {
-                presCount = num + 1;
+                presCount = num;
             }
         }
     }
