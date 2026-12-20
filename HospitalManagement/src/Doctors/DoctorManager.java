@@ -69,4 +69,18 @@ public class DoctorManager {
         }
         return false;
     }
+    
+    public static Doctor getDoctorAtIdx(int idx)
+    {
+        return doctorList.get(idx);
+    }
+    
+    public static int findById(String DrId) {
+        for (int i = 0; i < doctorList.size(); i++) {
+            if (doctorList.get(i).getId().equals(DrId)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 }

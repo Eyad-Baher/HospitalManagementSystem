@@ -104,7 +104,10 @@ public class Doctor {
         return specialty;
     }
     
-    
+    public void deactivate()
+    {
+        this.active=false;
+    }
     
     //eyad wanted it
     public String getDoctorsDepId()
