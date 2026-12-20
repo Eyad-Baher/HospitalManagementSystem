@@ -8,13 +8,106 @@ package GUIScreens;
  *
  * @author abdel
  */
-public class PatientsQueuePanel extends javax.swing.JPanel {
+import Appointments.Appointment;
+import Appointments.AppointmentManager;
+import DasboardService.DataChangeListener;
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
+import Patient.Patient;
+import Patient.PatientManager;
+import PatientQueue.PatientSlot;
+import PatientQueue.QueueManager;
+import TimeManager.AllTimeManager;
+import java.awt.Color;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import javax.swing.JComboBox;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+
+public class PatientsQueuePanel extends javax.swing.JPanel implements DataChangeListener {
+
+    private final ArrayList<PatientSlot> rows = new ArrayList<>();
 
     /**
      * Creates new form PatientsQueuePanel
      */
     public PatientsQueuePanel() {
         initComponents();
+        HospitalEvents.subscribe(this);
+        colorPriorityColumn();
+
+        refresh();
+    }
+
+    private void refresh() {
+        DefaultTableModel m = (DefaultTableModel) livePatientQueueTable.getModel();
+        m.setRowCount(0);
+        rows.clear();
+
+        ArrayList<PatientSlot> waiting = QueueManager.getAllWaiting();
+        ArrayList<PatientSlot> all = new ArrayList<>(waiting);
+        all.addAll(QueueManager.getAllCalled());
+
+        for (PatientSlot ps : all) {
+            Patient p = ps.getArrivedPatient();
+            rows.add(ps);
+
+            String priorityName;
+            switch (ps.getPriority()) {
+                case 1:
+                    priorityName = "Emergency";
+                    break;
+                case 2:
+                    priorityName = "Urgent";
+                    break;
+                case 3:
+                    priorityName = "Normal";
+                    break;
+                default:
+                    priorityName = "";
+                    message("Error while loading patient");
+            }
+            m.addRow(new Object[]{
+                ps.getPatientSlotToken(),
+                p.getPatientFirstName() + " " + p.getPatientLastName(),
+                ps.getAppointment().getAppointmentDoctor().getDoctorId(),
+                priorityName,
+                waitMinutes(ps) + " min",
+                ps.getStatus()
+            });
+        }
+
+        int total = 0;
+        for (PatientSlot ps : waiting) {
+            total += waitMinutes(ps);
+        }
+        int avg = waiting.isEmpty() ? 0 : total / waiting.size();
+
+        waitingLabel.setText("Waiting: " + QueueManager.countWaiting());
+        calledLabel.setText("Called: " + QueueManager.countCalled());
+        inConsultationLabel.setText("In Consultation: " + QueueManager.countInConsultation());
+        averageWaitLabel.setText("Avg. Wait: " + avg + " min");
+    }
+
+    private int waitMinutes(PatientSlot ps) {
+        int now = AllTimeManager.getHour() * 60 + AllTimeManager.getMinute();
+        int arrived = ps.getArriveHour() * 60 + ps.getArriveMin();
+        return Math.max(now - arrived, 0);
+    }
+
+    private PatientSlot selectedSlot() {
+        int r = livePatientQueueTable.getSelectedRow();
+        if (r == -1) {
+            return null;
+        } else {
+            return rows.get(r);
+        }
+
     }
 
     /**
@@ -34,6 +127,10 @@ public class PatientsQueuePanel extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         livePatientQueueTable = new javax.swing.JTable();
         callNextPatientButton = new javax.swing.JButton();
+        checkInButton = new javax.swing.JButton();
+        startConsultationBtn = new javax.swing.JButton();
+        FinishButton = new javax.swing.JButton();
+        NoresponseBTN = new javax.swing.JButton();
 
         waitingLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
         waitingLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -89,6 +186,18 @@ public class PatientsQueuePanel extends javax.swing.JPanel {
         callNextPatientButton.setText("Call Next Patient");
         callNextPatientButton.addActionListener(this::callNextPatientButtonActionPerformed);
 
+        checkInButton.setText("Check in");
+        checkInButton.addActionListener(this::checkInButtonActionPerformed);
+
+        startConsultationBtn.setText("Start Consulation");
+        startConsultationBtn.addActionListener(this::startConsultationBtnActionPerformed);
+
+        FinishButton.setText("Finish");
+        FinishButton.addActionListener(this::FinishButtonActionPerformed);
+
+        NoresponseBTN.setText("No response");
+        NoresponseBTN.addActionListener(this::NoresponseBTNActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -104,18 +213,27 @@ public class PatientsQueuePanel extends javax.swing.JPanel {
                         .addComponent(jScrollPane1)
                         .addContainerGap())
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(waitingLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(57, 57, 57)
-                        .addComponent(calledLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(52, 52, 52)
-                        .addComponent(inConsultationLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 43, Short.MAX_VALUE)
-                        .addComponent(averageWaitLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addComponent(NoresponseBTN, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(FinishButton, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(startConsultationBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(callNextPatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(checkInButton, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(waitingLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(57, 57, 57)
+                                .addComponent(calledLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(52, 52, 52)
+                                .addComponent(inConsultationLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 43, Short.MAX_VALUE)
+                                .addComponent(averageWaitLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(42, 42, 42))))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(callNextPatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -129,7 +247,12 @@ public class PatientsQueuePanel extends javax.swing.JPanel {
                     .addComponent(inConsultationLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(averageWaitLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addComponent(callNextPatientButton, javax.swing.GroupLayout.DEFAULT_SIZE, 60, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(NoresponseBTN, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(checkInButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(callNextPatientButton, javax.swing.GroupLayout.DEFAULT_SIZE, 60, Short.MAX_VALUE)
+                    .addComponent(startConsultationBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(FinishButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 404, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -138,17 +261,190 @@ public class PatientsQueuePanel extends javax.swing.JPanel {
 
     private void callNextPatientButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_callNextPatientButtonActionPerformed
         // TODO add your handling code here:
+
+        ArrayList<PatientSlot> waiting = QueueManager.getAllWaiting();
+        if (waiting.isEmpty()) {
+            message("Nobody is waiting.");
+            return;
+        }
+
+        PatientSlot slot = waiting.get(0);
+        String doctorId = slot.getAppointment().getAppointmentDoctor().getDoctorId();
+        PatientSlot called = QueueManager.callNext(doctorId);
+        if (called == null) {
+            message("Could not call the next patient.");
+        }
     }//GEN-LAST:event_callNextPatientButtonActionPerformed
 
+    private void checkInButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_checkInButtonActionPerformed
+        // TODO add your handling code here:
+        ArrayList<Appointment> booked = todaysBooked();
+        if (booked.isEmpty()) {
+            message("There are no booked appointments for today.");
+            return;
+        }
+        JComboBox<String> apptBox = new JComboBox<>();
+        for (Appointment a : booked) {
+            Patient p = PatientManager.searchById(a.getPatientID());
+            String name = (p == null) ? a.getPatientID()
+                    : p.getPatientFirstName() + " " + p.getPatientLastName();
+            apptBox.addItem(String.format("%02d:%02d  %s  (%s)",
+                    a.getHour(), a.getMinute(), name, a.getAppointmentID()));
+        }
+        JComboBox<String> priorityBox = new JComboBox<>(new String[]{"Emergency", "Urgent", "Normal"});
+        priorityBox.setSelectedIndex(2);
 
+        int answer = JOptionPane.showConfirmDialog(this,
+                new Object[]{"Appointment:", apptBox, "Priority:", priorityBox},
+                "Check In Patient", JOptionPane.OK_CANCEL_OPTION);
+        if (answer != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        Appointment chosen = booked.get(apptBox.getSelectedIndex());
+        int priority = priorityBox.getSelectedIndex() + 1;
+        if (!checkInAppointment(chosen, priority)) {
+            message("Could not check this patient in.");
+        }
+
+
+    }//GEN-LAST:event_checkInButtonActionPerformed
+
+    private void startConsultationBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_startConsultationBtnActionPerformed
+        // TODO add your handling code here:
+
+        PatientSlot ps = selectedSlot();
+        if (ps == null) {
+            message("Select a patient in the table first");
+            return;
+        }
+
+        boolean ok = QueueManager.startConsultation(ps);
+
+        if (!ok) {
+            message("Patient must be called first");
+        }
+
+
+    }//GEN-LAST:event_startConsultationBtnActionPerformed
+
+    private void FinishButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_FinishButtonActionPerformed
+        // TODO add your handling code here:
+        PatientSlot ps = selectedSlot();
+
+        if (ps == null) {
+            message("Select a patient on the trabel first");
+            return;
+        }
+
+        boolean ok = QueueManager.finish(ps);
+
+        if (!ok) {
+            message("Patient must start consultation first");
+        }
+
+    }//GEN-LAST:event_FinishButtonActionPerformed
+
+    private void NoresponseBTNActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_NoresponseBTNActionPerformed
+        // TODO add your handling code here:
+        PatientSlot ps = selectedSlot();
+
+        if (ps == null) {
+            message("Select a patoent in teh table first");
+            return;
+        }
+
+        boolean ok = QueueManager.markNoResponse(ps);
+        if (!ok) {
+            message("Patient must be called first");
+        }
+
+    }//GEN-LAST:event_NoresponseBTNActionPerformed
+
+    private void message(String text) {
+        JOptionPane.showMessageDialog(this, text);
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton FinishButton;
+    private javax.swing.JButton NoresponseBTN;
     private javax.swing.JLabel averageWaitLabel;
     private javax.swing.JButton callNextPatientButton;
     private javax.swing.JLabel calledLabel;
+    private javax.swing.JButton checkInButton;
     private javax.swing.JLabel inConsultationLabel;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable livePatientQueueTable;
     private javax.swing.JLabel patientQueueLabel;
+    private javax.swing.JButton startConsultationBtn;
     private javax.swing.JLabel waitingLabel;
     // End of variables declaration//GEN-END:variables
+
+    private ArrayList<Appointment> todaysBooked() {
+        ArrayList<Appointment> result = new ArrayList<>();
+
+        ArrayList<Appointment> todaysAppointments = new ArrayList<>();
+        for (Appointment app : AppointmentManager.getByDay(AllTimeManager.getDay(), AllTimeManager.getMonth(), AllTimeManager.getYear())) {
+            if (app.getAppointmentStatus().name().equals("BOOKED")) {
+                todaysAppointments.add(app);
+            }
+        }
+        todaysAppointments.sort(Comparator.comparingInt(Appointment::getHour)
+                .thenComparingInt(Appointment::getMinute));
+
+        return todaysAppointments;
+    }
+
+    private boolean checkInAppointment(Appointment a, int priority) {
+        Patient patient = PatientManager.searchById(a.getPatientID());
+        int todayHour = AllTimeManager.getHour();
+        int todayMin = AllTimeManager.getMinute();
+
+        PatientSlot ps = QueueManager.checkIn(patient, a, todayHour, todayMin, priority);
+        if (ps != null) {
+            return true;
+        }
+
+        return false;
+    }
+
+    @Override
+    public void onChange(Events ev
+    ) {
+        if (ev.hasLevel(Events.LEVEL_COUNTERS)) {
+            SwingUtilities.invokeLater(() -> refresh());
+        }
+    }
+
+    private void colorPriorityColumn() {
+
+        livePatientQueueTable.getColumnModel()
+                .getColumn(3)
+                .setCellRenderer(new DefaultTableCellRenderer() {
+
+                    @Override
+                    public java.awt.Component getTableCellRendererComponent(
+                            JTable table, Object value,
+                            boolean isSelected, boolean hasFocus,
+                            int row, int column) {
+
+                        super.getTableCellRendererComponent(
+                                table, value, isSelected, hasFocus, row, column);
+
+                        if ("Normal".equals(value)) {
+                            setBackground(new Color(144, 238, 144)); // Green
+                            setForeground(Color.BLACK);
+
+                        } else if ("Urgent".equals(value)) {
+                            setBackground(Color.ORANGE);
+                            setForeground(Color.BLACK);
+
+                        } else if ("Emergency".equals(value)) {
+                            setBackground(Color.RED);
+                            setForeground(Color.WHITE);
+                        }
+
+                        return this;
+                    }
+                });
+    }
 }

@@ -25,4 +25,21 @@ public class AllTimeManager {
     public static LocalDate getToday() {
         return LocalDate.now();
     }
+
+    public static int getDay() {
+        return LocalDate.now().getDayOfMonth();
+    }
+
+    public static int getMonth() {
+        return LocalDate.now().getMonthValue();
+    }
+
+    public static int getHour() {
+        return LocalTime.now().getHour(); 
+    }
+
+    public static int getMinute() {
+        return LocalTime.now().getMinute(); 
+    }
+
 }

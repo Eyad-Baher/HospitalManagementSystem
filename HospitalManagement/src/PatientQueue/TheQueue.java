@@ -1,5 +1,7 @@
 package PatientQueue;
 
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
 import java.util.ArrayList;
 import java.util.PriorityQueue;
 
@@ -18,13 +20,14 @@ public class TheQueue {
 
     public PatientSlot callNext() {
         PatientSlot ps = patientQueue.poll();
-
         if (ps == null) {
             return null;
         }
-
-        while (!ps.getAppointment().getAppointmentStatus().name().equals("CHECKED_IN")) {
+        while (ps != null && !ps.getAppointment().getAppointmentStatus().name().equals("CHECKED_IN")) {
             ps = patientQueue.poll();
+        }
+        if (ps == null) {          
+            return null;
         }
         ps.callPatient();
         calledList.add(ps);

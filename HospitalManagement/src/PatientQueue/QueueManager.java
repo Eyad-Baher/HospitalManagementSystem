@@ -52,7 +52,7 @@ public class QueueManager {
 
     public static PatientSlot callNext(String doctorId) {
         PatientSlot ps = getQueue(doctorId).callNext();
-        if (ps != null) {                                   // nothing happened if the queue was empty
+        if (ps != null) {                                   
             HospitalEvents.publish(new Events(ps.getPatientSlotToken() + " was called",
                     Events.LEVEL_ACTIVITY, Events.LEVEL_COUNTERS));
         }
