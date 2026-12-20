@@ -8,11 +8,11 @@ package GUIScreens;
  *
  * @author abdel
  */
-import LoginBackend.*;
+import RunSystemFascade.RunSystem;
 import javax.swing.JOptionPane;
 
 public class LoginScreen extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginScreen.class.getName());
 
     /**
@@ -120,25 +120,20 @@ public class LoginScreen extends javax.swing.JFrame {
 
         String username = usernameField.getText();
         String password = new String(passwordField.getPassword());
-        
-        if (loginManger.login(username, password)) {
-            Role role = RoleFactory.currentRole();
-            if (role == null) {
-                loginManger.logout();
-                JOptionPane.showConfirmDialog(this, "This user has no role...Logging out..",
-                        "no role", JOptionPane.WARNING_MESSAGE);
-            } else {
-                new MainFrame().setVisible(true);
-                dispose();
-            }
+
+        String error = RunSystem.login(username, password);
+        if (error == null) {
+            new MainFrame().setVisible(true);
+            dispose();
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(this, error + "\nDo you want to try again?",
+                "Login failed", JOptionPane.YES_NO_OPTION);
+        if (choice == JOptionPane.NO_OPTION) {
+            System.exit(0);
         } else {
-            int choice = JOptionPane.showConfirmDialog(this, "Invalid Credentials...Do you eant to try again", "invalid credentials", JOptionPane.YES_NO_OPTION);
-            
-            if (choice == JOptionPane.NO_OPTION) {
-                System.exit(0);
-            } else {
-                passwordField.setText("");
-            }
+            passwordField.setText("");
         }
 
     }//GEN-LAST:event_loginButtonActionPerformed

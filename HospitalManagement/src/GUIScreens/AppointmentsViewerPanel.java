@@ -46,14 +46,15 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
         for (Appointment a : AppointmentManager.getAppointments()) {
             Patient p = PatientManager.searchById(a.getPatientID());   // may be null
             model.addRow(new Object[]{
-                a.getHour() + ": " + a.getMinute(),
+                String.format("%02d: %02d", a.getHour(), a.getMinute()),
                 a.getAppointmentID(),
                 a.getPatientID(),
                 p.getPatientFirstName() + " " + p.getPatientLastName(),
                 a.getAppointmentDepDoctor().getDepartmentId(),
-                a.getAppointmentDoctor().getDoctorId()
-            /* a.getAppointmentDepDoctor().getDepartmentId(),
+                a.getAppointmentDoctor().getDoctorId(),
+                /* a.getAppointmentDepDoctor().getDepartmentId(),
                 /* a.getAppointmentDoctor().getDoctorId() */
+                a.getAppointmentStatus().name()
             });
         }
     }
@@ -96,17 +97,17 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
 
         appoitmentsTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
             },
             new String [] {
-                "Time", "Appoitment ID", "Patient ID", "Patient Name", "Doctor's Department", "Doctor Name"
+                "Time", "Appoitment ID", "Patient ID", "Patient Name", "Doctor's Department", "Doctor Name", "Appointment Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, true
+                false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -120,6 +121,7 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
             appoitmentsTable.getColumnModel().getColumn(2).setResizable(false);
             appoitmentsTable.getColumnModel().getColumn(3).setResizable(false);
             appoitmentsTable.getColumnModel().getColumn(4).setResizable(false);
+            appoitmentsTable.getColumnModel().getColumn(5).setResizable(false);
         }
 
         bookAppointmentButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
