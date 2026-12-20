@@ -19,7 +19,7 @@ public class MainFrame extends javax.swing.JFrame {
         initComponents();
         contentPanel.add(new DasboardPanel(), "Over-View");
         overviewButton.setSelected(true);
-        setSize(1200, 750);
+        setSize(1300, 750);
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Over-View");
 
         PatientsPanel patientsPanel = new PatientsPanel();
