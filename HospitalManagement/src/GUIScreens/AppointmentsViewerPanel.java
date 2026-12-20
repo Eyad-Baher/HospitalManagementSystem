@@ -3,27 +3,67 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package GUIScreens;
+
+import Appointments.Appointment;
+import Appointments.AppointmentManager;
+import DasboardService.DataChangeListener;
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
+import Patient.Patient;
+import Patient.PatientManager;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
+
 /**
  *
  * @author abdel
  */
-public class AppointmentsViewerPanel extends javax.swing.JPanel {
+public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataChangeListener {
 
     /**
      * Creates new form AppointmentsViewerPanel
      */
+    DefaultTableModel model;
+    TableRowSorter<DefaultTableModel> sorter;
+
     public AppointmentsViewerPanel() {
         initComponents();
+        HospitalEvents.subscribe(this);
+        model = (DefaultTableModel) appoitmentsTable.getModel();
 
-    
-}
-    
-    public void fillTable()
-    {
-        
     }
-    
+
+    public void fillTable() {
+        model.setRowCount(0);
+        for (Appointment a : AppointmentManager.getAppointments()) {
+            Patient p = PatientManager.searchById(a.getPatientID());   // may be null
+            model.addRow(new Object[]{
+                a.getHour() + ": " + a.getMinute(),
+                a.getAppointmentID(),
+                a.getPatientID(),
+                p.getPatientFirstName() + " " + p.getPatientLastName(),
+                a.getAppointmentDepDoctor().getDepartmentId(),
+                a.getAppointmentDoctor().getDoctorId()
+            /* a.getAppointmentDepDoctor().getDepartmentId(),
+                /* a.getAppointmentDoctor().getDoctorId() */
+            });
+        }
+    }
+       private void message(String text) {
+        JOptionPane.showMessageDialog(this, text);
+    }
+
+    private Appointment selectedAppointment() {
+        int row = appoitmentsTable.getSelectedRow();
+        if (row == -1) {
+            message("Select an appointment first.");
+            return null;
+        }
+        String id = model.getValueAt(row, 1).toString();
+        return AppointmentManager.searchByID(id);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -138,9 +178,9 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel {
 
     private void bookAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookAppointmentButtonActionPerformed
         // TODO add your handling code here:
-        AppointmentsPanel appointmentsPanel= new AppointmentsPanel();
+        AppointmentsPanel appointmentsPanel = new AppointmentsPanel();
         appointmentsPanel.setVisible(true);
-        
+
     }//GEN-LAST:event_bookAppointmentButtonActionPerformed
 
     private void searchAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchAppointmentButtonActionPerformed
@@ -158,4 +198,9 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel {
     private javax.swing.JButton searchAppointmentButton;
     private javax.swing.JTextField searchedForAppointmentField;
     // End of variables declaration//GEN-END:variables
+
+    @Override
+    public void onChange(Events ev) {
+        fillTable();
+    }
 }

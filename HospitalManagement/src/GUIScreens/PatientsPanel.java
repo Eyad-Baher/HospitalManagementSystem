@@ -29,7 +29,7 @@ public class PatientsPanel extends javax.swing.JPanel {
         initComponents();
 
         model = (DefaultTableModel) patientsTable.getModel();
-        sorter = new TableRowSorter<>(model);   // no type on the left, uses the field
+        sorter = new TableRowSorter<>(model);   
         patientsTable.setRowSorter(sorter);
         patientsTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         fillTable();
