@@ -19,6 +19,7 @@ public class DoctorBuilder {
     private double consultationFee;
     private int appointmentDuration=30;
     private boolean active=true;
+    private String specialty;
     private WorkingSchedule workingSchedule;
     
     
@@ -76,9 +77,15 @@ public class DoctorBuilder {
         return this;
     }
     
+    public DoctorBuilder setSpecialty(String specialty)
+    {
+        this.specialty=specialty;
+        return this;
+    }
+    
     public Doctor build()
     {
-        return new Doctor(firstName, lastName, phoneNum, department, consultationFee, appointmentDuration, workingSchedule, active);
+        return new Doctor(firstName, lastName, phoneNum, department, consultationFee, appointmentDuration, workingSchedule, active, specialty);
     }
     
     

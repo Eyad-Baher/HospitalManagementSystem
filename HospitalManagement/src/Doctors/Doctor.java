@@ -23,9 +23,10 @@ public class Doctor {
     private int appointmentDuration=30;
     private WorkingSchedule workingSchedule;
     private boolean active;
+    private String specialty;
     private static int doctorCount=0;
 
-    public Doctor(String Id, String firstName, String lastName, String phoneNum, Department department, double consultationFee, int appointmentDuration, WorkingSchedule workingSchedule, boolean active) {
+    public Doctor(String Id, String firstName, String lastName, String phoneNum, Department department, double consultationFee, int appointmentDuration, WorkingSchedule workingSchedule, boolean active, String specialty) {
         this.Id = Id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -35,9 +36,10 @@ public class Doctor {
         this.appointmentDuration = appointmentDuration;
         this.workingSchedule=workingSchedule;
         this.active = active;
+        this.specialty=specialty;
     }
     
-    public Doctor(String firstName, String lastName, String phoneNum, Department department, double consultationFee, int appointmentDuration, WorkingSchedule workingSchedule, boolean active) {
+    public Doctor(String firstName, String lastName, String phoneNum, Department department, double consultationFee, int appointmentDuration, WorkingSchedule workingSchedule, boolean active, String specialty) {
         this.Id = generateDoctorId();
         doctorCount++;
         this.firstName = firstName;
@@ -48,6 +50,7 @@ public class Doctor {
         this.appointmentDuration = appointmentDuration;
         this.workingSchedule=workingSchedule;
         this.active = active;
+        this.specialty=specialty;
     }
     
     public static String generateDoctorId()
@@ -95,11 +98,28 @@ public class Doctor {
     public boolean isActive() {
         return active;
     }
+
+    public String getSpecialty() {
+        return specialty;
+    }
+    
+    
     
     //eyad wanted it
     public String getDoctorsDepId()
     {
         return this.getDepartment().getId();
+    }
+    
+    public static int getIntegerId(String Id)
+    {
+        if(Id==null)
+        {
+            return -1;
+        }
+        String[] splitId=Id.trim().split("-");
+        int integerId =Integer.parseInt(splitId[1]);
+        return integerId;
     }
 
     public boolean isAvailableToWork(LocalDate date, LocalTime start)
@@ -110,4 +130,10 @@ public class Doctor {
         }
         return true;
     }
+
+    public static void setDoctorCount(int doctorCount) {
+        Doctor.doctorCount = doctorCount;
+    }
+    
+    
 }
