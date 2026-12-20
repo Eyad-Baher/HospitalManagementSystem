@@ -88,10 +88,10 @@ public class PatientsQueuePanel extends javax.swing.JPanel implements DataChange
         }
         int avg = waiting.isEmpty() ? 0 : total / waiting.size();
 
-        waitingLabel.setText("Waiting: " + QueueManager.countWaiting());
-        calledLabel.setText("Called: " + QueueManager.countCalled());
-        inConsultationLabel.setText("In Consultation: " + QueueManager.countInConsultation());
-        averageWaitLabel.setText("Avg. Wait: " + avg + " min");
+        waitingLabelCount.setText(""+ QueueManager.countWaiting());
+        calledLabelCount.setText("" + QueueManager.countCalled());
+        inConsultationLabelCount.setText("" + QueueManager.countInConsultation());
+        averageWaitLabelCount.setText("" + avg + " min");
     }
 
     private int waitMinutes(PatientSlot ps) {
@@ -119,10 +119,10 @@ public class PatientsQueuePanel extends javax.swing.JPanel implements DataChange
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        waitingLabel = new javax.swing.JLabel();
-        calledLabel = new javax.swing.JLabel();
-        inConsultationLabel = new javax.swing.JLabel();
-        averageWaitLabel = new javax.swing.JLabel();
+        waitingLabelCount = new javax.swing.JLabel();
+        calledLabelCount = new javax.swing.JLabel();
+        inConsultationLabelCount = new javax.swing.JLabel();
+        averageWaitLabelCount = new javax.swing.JLabel();
         patientQueueLabel = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         livePatientQueueTable = new javax.swing.JTable();
@@ -131,22 +131,22 @@ public class PatientsQueuePanel extends javax.swing.JPanel implements DataChange
         startConsultationBtn = new javax.swing.JButton();
         FinishButton = new javax.swing.JButton();
         NoresponseBTN = new javax.swing.JButton();
+        waitingLabel = new javax.swing.JLabel();
+        calledLabel = new javax.swing.JLabel();
+        inConsultationLabel = new javax.swing.JLabel();
+        avgWaitLabel = new javax.swing.JLabel();
 
-        waitingLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
-        waitingLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        waitingLabel.setText("Waiting: ");
+        waitingLabelCount.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        waitingLabelCount.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
-        calledLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
-        calledLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        calledLabel.setText("Called: ");
+        calledLabelCount.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        calledLabelCount.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
-        inConsultationLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
-        inConsultationLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        inConsultationLabel.setText("In Consultation: ");
+        inConsultationLabelCount.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        inConsultationLabelCount.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
-        averageWaitLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
-        averageWaitLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        averageWaitLabel.setText("Avg. Wait: ");
+        averageWaitLabelCount.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        averageWaitLabelCount.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         patientQueueLabel.setFont(new java.awt.Font("Serif", 1, 36)); // NOI18N
         patientQueueLabel.setText("Patient Queue");
@@ -186,26 +186,42 @@ public class PatientsQueuePanel extends javax.swing.JPanel implements DataChange
         callNextPatientButton.setText("Call Next Patient");
         callNextPatientButton.addActionListener(this::callNextPatientButtonActionPerformed);
 
+        checkInButton.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
         checkInButton.setText("Check in");
         checkInButton.addActionListener(this::checkInButtonActionPerformed);
 
+        startConsultationBtn.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
         startConsultationBtn.setText("Start Consulation");
         startConsultationBtn.addActionListener(this::startConsultationBtnActionPerformed);
 
+        FinishButton.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
         FinishButton.setText("Finish");
         FinishButton.addActionListener(this::FinishButtonActionPerformed);
 
+        NoresponseBTN.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
         NoresponseBTN.setText("No response");
         NoresponseBTN.addActionListener(this::NoresponseBTNActionPerformed);
+
+        waitingLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        waitingLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        waitingLabel.setText("Waiting:");
+
+        calledLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        calledLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        calledLabel.setText("Called:");
+
+        inConsultationLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        inConsultationLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        inConsultationLabel.setText("In Consultation");
+
+        avgWaitLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        avgWaitLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        avgWaitLabel.setText("Average Wait:");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(388, 388, 388)
-                .addComponent(patientQueueLabel)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
@@ -213,49 +229,78 @@ public class PatientsQueuePanel extends javax.swing.JPanel implements DataChange
                         .addComponent(jScrollPane1)
                         .addContainerGap())
                     .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(NoresponseBTN)
+                                .addGap(18, 18, 18)
+                                .addComponent(FinishButton, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(startConsultationBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(waitingLabelCount, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(71, 71, 71)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(calledLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(calledLabelCount, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 12, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addComponent(NoresponseBTN, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(FinishButton, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(startConsultationBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGap(38, 38, 38)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(inConsultationLabelCount, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)
+                                    .addComponent(inConsultationLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(43, 43, 43)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(averageWaitLabelCount, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)
+                                    .addComponent(avgWaitLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                .addGap(18, 18, 18)
                                 .addComponent(callNextPatientButton, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(checkInButton, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(waitingLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(57, 57, 57)
-                                .addComponent(calledLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(52, 52, 52)
-                                .addComponent(inConsultationLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 43, Short.MAX_VALUE)
-                                .addComponent(averageWaitLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addGap(18, 18, 18)
+                                .addComponent(checkInButton, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addGap(42, 42, 42))))
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(388, 388, 388)
+                        .addComponent(patientQueueLabel))
+                    .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(waitingLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(patientQueueLabel)
-                .addGap(53, 53, 53)
+                .addGap(103, 103, 103)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(waitingLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(calledLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(inConsultationLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(averageWaitLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(waitingLabel)
+                    .addComponent(calledLabel)
+                    .addComponent(inConsultationLabel)
+                    .addComponent(avgWaitLabel))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(NoresponseBTN, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(checkInButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(callNextPatientButton, javax.swing.GroupLayout.DEFAULT_SIZE, 60, Short.MAX_VALUE)
-                    .addComponent(startConsultationBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(FinishButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 404, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(averageWaitLabelCount, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(inConsultationLabelCount, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 404, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(waitingLabelCount, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(calledLabelCount, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(26, 26, 26)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(NoresponseBTN, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(FinishButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(startConsultationBtn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(callNextPatientButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(checkInButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(434, 434, 434)))
+                .addGap(18, 18, 18))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -367,16 +412,20 @@ public class PatientsQueuePanel extends javax.swing.JPanel implements DataChange
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton FinishButton;
     private javax.swing.JButton NoresponseBTN;
-    private javax.swing.JLabel averageWaitLabel;
+    private javax.swing.JLabel averageWaitLabelCount;
+    private javax.swing.JLabel avgWaitLabel;
     private javax.swing.JButton callNextPatientButton;
     private javax.swing.JLabel calledLabel;
+    private javax.swing.JLabel calledLabelCount;
     private javax.swing.JButton checkInButton;
     private javax.swing.JLabel inConsultationLabel;
+    private javax.swing.JLabel inConsultationLabelCount;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable livePatientQueueTable;
     private javax.swing.JLabel patientQueueLabel;
     private javax.swing.JButton startConsultationBtn;
     private javax.swing.JLabel waitingLabel;
+    private javax.swing.JLabel waitingLabelCount;
     // End of variables declaration//GEN-END:variables
 
     private ArrayList<Appointment> todaysBooked() {

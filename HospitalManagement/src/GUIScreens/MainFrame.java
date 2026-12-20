@@ -25,8 +25,8 @@ public class MainFrame extends javax.swing.JFrame {
         PatientsPanel patientsPanel = new PatientsPanel();
         contentPanel.add(patientsPanel, "patients");
         
-        AppointmentsPanel appointmentsPanel= new AppointmentsPanel();
-        contentPanel.add(appointmentsPanel, "Appointments");
+        AppointmentsViewerPanel ApppointmentViewerPanel = new AppointmentsViewerPanel();
+        contentPanel.add(ApppointmentViewerPanel, "Appointments");
         
         PatientsQueuePanel patientsQueuePanel= new PatientsQueuePanel();
         contentPanel.add(patientsQueuePanel, "Patient Queue");
@@ -103,6 +103,7 @@ public class MainFrame extends javax.swing.JFrame {
     private void appointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_appointmentsButtonActionPerformed
         // TODO add your handling code here:
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Appointments");
+        
     }//GEN-LAST:event_appointmentsButtonActionPerformed
 
     private void patientsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientsButtonActionPerformed
