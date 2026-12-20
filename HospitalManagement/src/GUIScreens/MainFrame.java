@@ -17,13 +17,20 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame() {
         initComponents();
-        contentPanel.add(new AppointmentsPanel(), "Appointments");
-        appointmentsButton.setSelected(true);
+        contentPanel.add(new DasboardPanel(), "Over-View");
+        overviewButton.setSelected(true);
         setSize(1200, 750);
-        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Appointments");
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Over-View");
 
         PatientsPanel patientsPanel = new PatientsPanel();
         contentPanel.add(patientsPanel, "patients");
+        
+        AppointmentsPanel appointmentsPanel= new AppointmentsPanel();
+        contentPanel.add(appointmentsPanel, "Appointments");
+        
+        PatientsQueuePanel patientsQueuePanel= new PatientsQueuePanel();
+        contentPanel.add(patientsQueuePanel, "Patient Queue");
+        
     }
 
     /**
@@ -40,6 +47,7 @@ public class MainFrame extends javax.swing.JFrame {
         overviewButton = new javax.swing.JToggleButton();
         patientsButton = new javax.swing.JToggleButton();
         appointmentsButton = new javax.swing.JToggleButton();
+        jToggleButton1 = new javax.swing.JToggleButton();
         contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -72,6 +80,13 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.addActionListener(this::appointmentsButtonActionPerformed);
         Sidebar.add(appointmentsButton);
 
+        jToggleButton1.setBackground(new java.awt.Color(15, 42, 67));
+        jToggleButton1.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        jToggleButton1.setForeground(new java.awt.Color(255, 255, 255));
+        jToggleButton1.setText("Patient Queue");
+        jToggleButton1.addActionListener(this::jToggleButton1ActionPerformed);
+        Sidebar.add(jToggleButton1);
+
         getContentPane().add(Sidebar, java.awt.BorderLayout.LINE_START);
 
         contentPanel.setLayout(new java.awt.CardLayout());
@@ -82,6 +97,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void overviewButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_overviewButtonActionPerformed
         // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Over-View");
     }//GEN-LAST:event_overviewButtonActionPerformed
 
     private void appointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_appointmentsButtonActionPerformed
@@ -93,6 +109,11 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "patients");
     }//GEN-LAST:event_patientsButtonActionPerformed
+
+    private void jToggleButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButton1ActionPerformed
+        // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Patient Queue");
+    }//GEN-LAST:event_jToggleButton1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -124,6 +145,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JToggleButton appointmentsButton;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel contentPanel;
+    private javax.swing.JToggleButton jToggleButton1;
     private javax.swing.JToggleButton overviewButton;
     private javax.swing.JToggleButton patientsButton;
     // End of variables declaration//GEN-END:variables
