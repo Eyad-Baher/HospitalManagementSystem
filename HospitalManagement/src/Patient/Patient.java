@@ -8,15 +8,19 @@ package Patient;
  *
  * @author HP
  */
+import Appointments.Appointment;
 import Contacts.*;
 import TimeManager.AllTimeManager;
+import java.util.ArrayList;
 
 public class Patient {
-    
+
     private static int patientCount = 0;
-    
+
     private String patientId;
-    private String patientName;
+    private String patientFirstName;
+    private String patientLastName;
+
     private String patientPhone;
     private String patientAddress;
     private int patientDay;
@@ -25,43 +29,54 @@ public class Patient {
     private int patientAge;
     private EmergencyContact patientEmergencyContact;
     
-    
+    private ArrayList<Appointment> patientAppointments = new ArrayList<>();
 
-    public Patient(String patientName, String patientPhone, String patientAddress, int patientDay, int patientMonth, int patientYear, EmergencyContact patientEmergencyContact) {
-       
-        patientId = generatePatientID();
-        patientCount++;
-        
-        this.patientName = patientName;
-        this.patientPhone = patientPhone;
-        this.patientAddress = patientAddress;
-        this.patientDay = patientDay;
-        this.patientMonth = patientMonth;
-        this.patientYear = patientYear;
-        
-        patientAge = calcPatientAge();
-        
-        this.patientEmergencyContact = patientEmergencyContact;
-        
-        PatientFileManager.createDir(patientId);
+    public ArrayList<Appointment> getPatientAppointments() {
+        return patientAppointments;
+    }
+
+    public void setPatientAppointments(ArrayList<Appointment> patientAppointments) {
+        this.patientAppointments = patientAppointments;
     }
     
-        public Patient(String patientID,String patientName, String patientPhone, String patientAddress, int patientDay, int patientMonth, int patientYear, EmergencyContact patientEmergencyContact) {
-       
-        patientId = patientID;
+
+    public Patient(String patientFirstName,String patientLastName, String patientPhone, String patientAddress, int patientDay, int patientMonth, int patientYear, EmergencyContact patientEmergencyContact) {
+
+        patientId = generatePatientID();
         patientCount++;
-        
-        this.patientName = patientName;
+
+        this.patientFirstName = patientFirstName;
+        this.patientLastName = patientLastName;
         this.patientPhone = patientPhone;
         this.patientAddress = patientAddress;
         this.patientDay = patientDay;
         this.patientMonth = patientMonth;
         this.patientYear = patientYear;
-        
+
         patientAge = calcPatientAge();
-        
+
         this.patientEmergencyContact = patientEmergencyContact;
-        
+
+        PatientFileManager.createDir(patientId);
+    }
+
+    public Patient(String patientID, String patientFirstName,String patientLastName, String patientPhone, String patientAddress, int patientDay, int patientMonth, int patientYear, EmergencyContact patientEmergencyContact) {
+
+        patientId = patientID;
+        patientCount++;
+
+        this.patientFirstName = patientFirstName;
+        this.patientLastName = patientLastName;
+        this.patientPhone = patientPhone;
+        this.patientAddress = patientAddress;
+        this.patientDay = patientDay;
+        this.patientMonth = patientMonth;
+        this.patientYear = patientYear;
+
+        patientAge = calcPatientAge();
+
+        this.patientEmergencyContact = patientEmergencyContact;
+
         PatientFileManager.createDir(patientId);
     }
 
@@ -81,13 +96,22 @@ public class Patient {
         this.patientId = patientId;
     }
 
-    public String getPatientName() {
-        return patientName;
+    public String getPatientFirstName() {
+        return patientFirstName;
     }
 
-    public void setPatientName(String patientName) {
-        this.patientName = patientName;
+    public void setPatientFirstName(String patientFirstName) {
+        this.patientFirstName = patientFirstName;
     }
+
+    public String getPatientLastName() {
+        return patientLastName;
+    }
+
+    public void setPatientLastName(String patientLastName) {
+        this.patientLastName = patientLastName;
+    }
+
 
     public String getPatientPhone() {
         return patientPhone;
@@ -133,8 +157,8 @@ public class Patient {
         return patientAge;
     }
 
-    public void setPatientAge(int patientAge) {
-        this.patientAge = patientAge;
+    public void setPatientAge() {
+        this.patientAge = calcPatientAge();
     }
 
     public EmergencyContact getPatientEmergencyContact() {
@@ -145,20 +169,12 @@ public class Patient {
         this.patientEmergencyContact = patientEmergencyContact;
     }
 
-    
-
-
-
-    private int calcPatientAge()
-    {
-        return AllTimeManager.getYear() - patientYear; 
-    }
-    
-    
-    private String generatePatientID()
-    {
-        return "P-"+patientCount;
+    private int calcPatientAge() {
+        return AllTimeManager.getYear() - patientYear;
     }
 
-   
+    public static String generatePatientID() {
+        return "P-" + patientCount;
+    }
+
 }

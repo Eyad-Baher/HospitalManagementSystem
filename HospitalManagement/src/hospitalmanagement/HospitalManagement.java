@@ -4,6 +4,9 @@
  */
 package hospitalmanagement;
 
+import GUIScreens.LoginScreen;
+import RunSystemFascade.RunSystem;
+
 /**
  *
  * @author HP
@@ -14,7 +17,8 @@ public class HospitalManagement {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        // TODO code application logic here
+        RunSystem.start();
+        java.awt.EventQueue.invokeLater(() -> new LoginScreen().setVisible(true));
     }
-    
+
 }

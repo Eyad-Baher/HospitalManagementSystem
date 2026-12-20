@@ -56,6 +56,7 @@ public class PatientManager {
         int idToDel = getPatientIndex(patientToDel);
         if (idToDel != -1) {
             patients.remove(idToDel);
+            PatientFileManager.saveAllPatients();
             return true;
         }
         return false;
@@ -67,6 +68,7 @@ public class PatientManager {
 
     public static void addPatient(Patient p) {
         patients.add(p);
+        PatientFileManager.saveAllPatients();
     }
 
 }

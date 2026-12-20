@@ -8,6 +8,7 @@ package Patient;
  *
  * @author HP
  */
+import Appointments.AppointmentFileManager;
 import Contacts.*;
 import java.io.*;
 import java.nio.file.*;
@@ -28,7 +29,8 @@ public class PatientFileManager {
 
     private static String toCSV(Patient patient) {
         return patient.getPatientId() + ","
-                + patient.getPatientName() + ","
+                + patient.getPatientFirstName() + ","
+                + patient.getPatientLastName() + ","
                 + patient.getPatientPhone() + ","
                 + patient.getPatientAddress() + ","
                 + patient.getPatientDay() + ","
@@ -63,15 +65,28 @@ public class PatientFileManager {
     public static void loadPatientDetails() {
         Path patientDataPath = Path.of("Patients", "PatientsData.csv");
         String[] idDetails = null;
+        if (!Files.exists(patientDataPath)) {
+            return;
+        }
+
         try {
             BufferedReader fReader = Files.newBufferedReader(patientDataPath);
             String line;
             while ((line = fReader.readLine()) != null) {
 
-                Patient p = parseDetails(line);
-                PatientManager.addPatient(p);
-                idDetails = p.getPatientId().split("-");
+                if (line.isBlank()) {
+                    continue;                      // skip empty lines
+                }
 
+                try {
+                    Patient p = parseDetails(line);
+                    PatientManager.getPatients().add(p);
+                    AppointmentFileManager.loadPatientAppointments(p.getPatientId());
+                    idDetails = p.getPatientId().split("-");
+                } catch (RuntimeException ex) {
+                    System.getLogger(PatientFileManager.class.getName())
+                            .log(System.Logger.Level.WARNING, "Skipped bad patient line: " + line, ex);
+                }
             }
             if (idDetails != null) {
                 updatePatientCount(idDetails[1]);
@@ -84,28 +99,31 @@ public class PatientFileManager {
     }
 
     private static Patient parseDetails(String details) {
-        String[] splitDetails = details.split(",");
+        // -1 keeps trailing empty fields (e.g. a blank emergency number)
+        String[] splitDetails = details.split(",", -1);
 
         String patientId = splitDetails[0].trim();
-        String patientName = splitDetails[1].trim();
-        String patientPhone = splitDetails[2].trim();
-        String patientAddress = splitDetails[3].trim();
-        int patientDay = Integer.parseInt(splitDetails[4].trim());
-        int patientMonth = Integer.parseInt(splitDetails[5].trim());
-        int patientYear = Integer.parseInt(splitDetails[6].trim());
-        int patientAge = Integer.parseInt(splitDetails[7].trim());
+        String patientFirstName = splitDetails[1].trim();
+        String patientLastName = splitDetails[2].trim();
+        String patientPhone = splitDetails[3].trim();
+        String patientAddress = splitDetails[4].trim();
+        int patientDay = Integer.parseInt(splitDetails[5].trim());
+        int patientMonth = Integer.parseInt(splitDetails[6].trim());
+        int patientYear = Integer.parseInt(splitDetails[7].trim());
+        int patientAge = Integer.parseInt(splitDetails[8].trim());
 
-        String emergencyName = splitDetails[8].trim();
-        String emergencyPhone = splitDetails[9].trim();
+        String emergencyName = splitDetails[9].trim();
+        String emergencyPhone = splitDetails[10].trim();
 
-        EmergencyContact patientEmergencyContact = new EmergencyContactBuilder().
-                setContactName(emergencyName).
-                setContactNumber(emergencyPhone).
-                build();
+        EmergencyContact patientEmergencyContact = new EmergencyContactBuilder()
+                .setContactName(emergencyName)
+                .setContactNumber(emergencyPhone)
+                .build();
 
-        Patient p = new PatientBuilder()
+        return new PatientBuilder()
                 .setPatientId(patientId)
-                .setPatientName(patientName)
+                .setPatientFirstName(patientFirstName)
+                .setPatientLastName(patientLastName)
                 .setPatientPhone(patientPhone)
                 .setPatientAddress(patientAddress)
                 .setPatientDay(patientDay)
@@ -114,11 +132,7 @@ public class PatientFileManager {
                 .setPatientAge(patientAge)
                 .setPatientEmergencyContact(patientEmergencyContact)
                 .buildoldPatient();
-
-        return p;
-
     }
-    
 
     private static void updatePatientCount(String patientNum) {
 
