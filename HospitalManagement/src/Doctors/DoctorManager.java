@@ -4,6 +4,7 @@
  */
 package Doctors;
 
+import Departments.Department;
 import java.util.ArrayList;
 
 /**
@@ -45,6 +46,27 @@ public class DoctorManager {
         return doctorList;
     }
     
+    public static ArrayList<Doctor> getByDepartment(Department dept) 
+    {
+        ArrayList<Doctor> doctors = new ArrayList<>();
+        if (dept == null) {
+            return doctors;
+        }
+        for (Doctor d : doctorList) {
+            if (d.isActive() && d.getDepartment() != null && d.getDepartment().getId().equals(dept.getId())) {
+                doctors.add(d);
+            }
+        }
+        return doctors;
+    }
     
-    
+    public static boolean isDepartmentInUse(Department dept) {
+        for (Doctor d : doctorList) 
+        {
+            if (d.getDepartment() != null && d.getDepartment().getId().equals(dept.getId())) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
