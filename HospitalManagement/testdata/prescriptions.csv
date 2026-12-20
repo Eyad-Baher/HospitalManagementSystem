@@ -1,0 +1,7 @@
+RX-0,P-0,D-1,2026-12-20,DISPENSED,,MED-0,Paracetamol,500mg,3/day,4 days,after food,2,2,12.0
+RX-0,P-0,D-1,2026-12-20,DISPENSED,,MED-1,Amoxicillin,250mg,2/day,5 days,with water,1,1,35.0
+RX-1,P-1,D-2,2026-12-20,DISPENSED,,MED-3,Omeprazole,20mg,1/day,7 days,before breakfast,3,3,22.0
+RX-2,P-2,D-3,2026-12-20,PARTIAL,,MED-2,Ibuprofen,400mg,2/day,5 days,after food,2,1,18.0
+RX-3,P-4,D-2,2026-12-20,PENDING,,MED-0,Paracetamol,500mg,2/day,3 days,after food,2,0,12.0
+RX-4,P-5,D-3,2026-12-20,REJECTED,Out of stock,MED-4,Cetirizine,10mg,1/day,10 days,at night,1,0,9.0
+RX-5,P-8,D-3,2026-12-19,DISPENSED,,MED-0,Paracetamol,500mg,3/day,4 days,after food,4,4,12.0
