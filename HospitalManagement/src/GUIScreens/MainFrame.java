@@ -17,13 +17,16 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame() {
         initComponents();
-        contentPanel.add(new AppointmentsPanel(), "Appointments");
-        appointmentsButton.setSelected(true);
+        contentPanel.add(new DasboardPanel(), "Over-View");
+        overviewButton.setSelected(true);
         setSize(1200, 750);
-        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Appointments");
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Over-View");
 
         PatientsPanel patientsPanel = new PatientsPanel();
         contentPanel.add(patientsPanel, "patients");
+        
+        AppointmentsPanel appointmentsPanel= new AppointmentsPanel();
+        contentPanel.add(appointmentsPanel, "Appointments");
     }
 
     /**
@@ -82,6 +85,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void overviewButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_overviewButtonActionPerformed
         // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Over-View");
     }//GEN-LAST:event_overviewButtonActionPerformed
 
     private void appointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_appointmentsButtonActionPerformed
