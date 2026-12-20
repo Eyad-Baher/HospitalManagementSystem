@@ -90,27 +90,26 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(bookAppointmentButton)
+                .addGap(18, 18, 18)
+                .addComponent(deleteAppointmentButtton)
+                .addGap(25, 25, 25)
+                .addComponent(rescheduleAppoitmentButton)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(searchAppointmentButton)
+                .addGap(18, 18, 18)
+                .addComponent(searchedForAppointmentField, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(46, 46, 46))
+            .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jScrollPane1))
-                    .addGroup(layout.createSequentialGroup()
                         .addGap(354, 354, 354)
-                        .addComponent(allAppointmentsLabel)
-                        .addGap(0, 0, Short.MAX_VALUE))
+                        .addComponent(allAppointmentsLabel))
                     .addGroup(layout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(bookAppointmentButton)
-                        .addGap(18, 18, 18)
-                        .addComponent(deleteAppointmentButtton)
-                        .addGap(25, 25, 25)
-                        .addComponent(rescheduleAppoitmentButton)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 76, Short.MAX_VALUE)
-                        .addComponent(searchAppointmentButton)
-                        .addGap(18, 18, 18)
-                        .addComponent(searchedForAppointmentField, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(40, 40, 40)))
-                .addContainerGap())
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1117, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(26, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -132,8 +131,13 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel {
 
     private void bookAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookAppointmentButtonActionPerformed
         // TODO add your handling code here:
-        AppointmentsPanel appointmentsPanel= new AppointmentsPanel();
-        appointmentsPanel.setVisible(true);
+        AppointmentsPanel appointmentsPanel = new AppointmentsPanel();
+
+    javax.swing.JFrame frame = new javax.swing.JFrame("Book Appointment");
+    frame.setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
+    frame.add(appointmentsPanel);
+    frame.setSize(1000, 600);
+    frame.setVisible(true);
         
     }//GEN-LAST:event_bookAppointmentButtonActionPerformed
 
