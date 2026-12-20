@@ -37,7 +37,8 @@ public class MainFrame extends javax.swing.JFrame {
         BillingInvoicesPanel billingInvoicesPanel= new BillingInvoicesPanel();
         contentPanel.add(billingInvoicesPanel, "Billing");
         
-      
+      PharmacyPanel pharmacyPanel= new PharmacyPanel();
+        contentPanel.add(pharmacyPanel, "Pharmacy");
     }
 
     /**
@@ -128,6 +129,7 @@ public class MainFrame extends javax.swing.JFrame {
         Sidebar.add(billingToggleButton);
 
         pharmacyToggleButton.setBackground(new java.awt.Color(15, 42, 67));
+        buttonGroup1.add(pharmacyToggleButton);
         pharmacyToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         pharmacyToggleButton.setForeground(new java.awt.Color(255, 255, 255));
         pharmacyToggleButton.setText("Pharmacy");
@@ -204,6 +206,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void pharmacyToggleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_pharmacyToggleButtonActionPerformed
         // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Pharmacy");
     }//GEN-LAST:event_pharmacyToggleButtonActionPerformed
 
     /**
