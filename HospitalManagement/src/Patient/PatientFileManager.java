@@ -8,6 +8,7 @@ package Patient;
  *
  * @author HP
  */
+import Appointments.AppointmentFileManager;
 import Contacts.*;
 import java.io.*;
 import java.nio.file.*;
@@ -64,6 +65,10 @@ public class PatientFileManager {
     public static void loadPatientDetails() {
         Path patientDataPath = Path.of("Patients", "PatientsData.csv");
         String[] idDetails = null;
+        if (!Files.exists(patientDataPath)) {
+            return;
+        }
+
         try {
             BufferedReader fReader = Files.newBufferedReader(patientDataPath);
             String line;
@@ -71,6 +76,7 @@ public class PatientFileManager {
 
                 Patient p = parseDetails(line);
                 PatientManager.addPatient(p);
+                AppointmentFileManager.loadPatientAppointments(p.getPatientId());
                 idDetails = p.getPatientId().split("-");
 
             }

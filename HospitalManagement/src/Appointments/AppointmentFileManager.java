@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Appointments;
 
 import AppointmentState.State;
@@ -18,12 +14,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
 
-/**
- *
- * @author HP
- */
 public class AppointmentFileManager {
 
     private static String toCSV(Appointment app) {
@@ -39,14 +30,16 @@ public class AppointmentFileManager {
                 + app.getMinute();
     }
 
-
-
-    public void saveToPateintFile(String patientID) {
+    public static void saveToPateintFile(String patientID) {
         Patient p = PatientManager.searchById(patientID);
+        if (p == null) {
+            return;
+        }
 
-        Path patientAppDir = Paths.get("Patients\\" + patientID);
+        Path patientAppDir = Paths.get("Patients", patientID, "appointments.csv");
         try {
-            BufferedWriter fwriter = Files.newBufferedWriter(patientAppDir, StandardOpenOption.APPEND);
+            Files.createDirectories(patientAppDir.getParent());      // folder may not exist yet
+            BufferedWriter fwriter = Files.newBufferedWriter(patientAppDir);
 
             for (Appointment app : p.getPatientAppointments()) {
 
@@ -54,6 +47,7 @@ public class AppointmentFileManager {
                 fwriter.newLine();
 
             }
+            fwriter.close();
 
         } catch (IOException ex) {
             System.getLogger(AppointmentFileManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
@@ -61,44 +55,83 @@ public class AppointmentFileManager {
 
     }
 
-    public void loadPatientAppointments(String patientID) {
+    public static void loadPatientAppointments(String patientID) {
         Patient p = PatientManager.searchById(patientID);
-        Path patientAppDir = Paths.get("Patients\\" + patientID);
-        
+        Path patientAppDir = Paths.get("Patients", patientID, "appointments.csv");
+
+        if (p == null || !Files.exists(patientAppDir)) {
+            return;
+        }
+
+        p.getPatientAppointments().clear();
+
         try {
             BufferedReader freader = Files.newBufferedReader(patientAppDir);
             String line;
-            while((line = freader.readLine())!=null)
-            {
-                Appointment app = parseDetails(line);
-                p.getPatientAppointments().add(app);
+            while ((line = freader.readLine()) != null) {
+                try {
+                    Appointment app = parseDetails(line);
+                    p.getPatientAppointments().add(app);
+                    Appointment.registerLoadedId(app.getAppointmentID());
+                } catch (RuntimeException ex) {
+                    System.getLogger(AppointmentFileManager.class.getName()).log(System.Logger.Level.WARNING, "Skipped bad line: " + line, ex);
+                }
             }
-            
+            freader.close();
+
         } catch (IOException ex) {
             System.getLogger(AppointmentFileManager.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
 
     }
-    
+
     private static Appointment parseDetails(String details) {
-    String[] splitDetails = details.split(",", -1);
+        String[] splitDetails = details.split(",", -1);
 
-    String appointmentId = splitDetails[0].trim();
-    String patientId = splitDetails[1].trim();
-    String doctorId = splitDetails[2].trim();
-    String departmentId = splitDetails[3].trim();
-    String statusName = splitDetails[4].trim();
-    int day = Integer.parseInt(splitDetails[5].trim());
-    int month = Integer.parseInt(splitDetails[6].trim());
-    int year = Integer.parseInt(splitDetails[7].trim());
-    int hour = Integer.parseInt(splitDetails[8].trim());
-    int minute = Integer.parseInt(splitDetails[9].trim());
+        if (splitDetails.length != 10) {
+            throw new IllegalArgumentException("Expected 10 fields");
+        }
 
-    State status = stateFromName(statusName);
-    Doctor doctor = DoctorManager.searchById(doctorId);
-    Department department = DepartmentManager.searchById(departmentId);
+        String appointmentId = splitDetails[0].trim();
+        String patientId = splitDetails[1].trim();
+        String doctorId = splitDetails[2].trim();
+        String departmentId = splitDetails[3].trim();
+        String statusName = splitDetails[4].trim();
+        int day = Integer.parseInt(splitDetails[5].trim());
+        int month = Integer.parseInt(splitDetails[6].trim());
+        int year = Integer.parseInt(splitDetails[7].trim());
+        int hour = Integer.parseInt(splitDetails[8].trim());
+        int minute = Integer.parseInt(splitDetails[9].trim());
 
-    return new Appointment(appointmentId, patientId, status, doctor, department,
-            day, month, year, hour, minute);
-}
+        State status = stateFromName(statusName);
+        Doctor doctor = DoctorManager.searchById(doctorId);
+        Department department = DepartmentManager.searchById(departmentId);
+
+        if (doctor == null || department == null) {
+            throw new IllegalArgumentException("Unknown doctor or department");
+        }
+
+        return new Appointment(appointmentId, patientId, status, doctor, department,
+                day, month, year, hour, minute);
+    }
+
+    // saves every patient's appointments, each into that patient's own file
+    public static void saveAll() {
+        for (Patient p : PatientManager.getPatients()) {
+            saveToPateintFile(p.getPatientId());
+        }
+    }
+
+    public static void loadAll() {
+        AppointmentManager.getAppointments().clear();                                  
+        for (Patient p : PatientManager.getPatients()) {
+
+            AppointmentFileManager.loadPatientAppointments(p.getPatientId());   
+
+            for (Appointment app : p.getPatientAppointments()) {
+                AppointmentManager.addAppointment(app);                         
+            }
+        }
+    }
+
 }

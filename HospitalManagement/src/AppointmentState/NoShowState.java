@@ -19,7 +19,7 @@ public class NoShowState extends State {
 
     @Override
     public boolean checkIn(Appointment a) {
-        a.setAppointmentStatus(new CheckedInState());
+        a.setAppointmentStatus(StateManager.checkedIn());
         return true;
     }
 }
