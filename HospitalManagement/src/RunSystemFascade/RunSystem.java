@@ -5,8 +5,10 @@
 package RunSystemFascade;
 
 import Appointments.*;
+import Billing.*;
 import LoginBackend.*;
 import Patient.*;
+import Pharmacy.*;
 
 /**
  *
@@ -21,8 +23,8 @@ public class RunSystem {
         LoginFileManager.loadUsers();
         PatientFileManager.loadPatientDetails();
         AppointmentFileManager.loadAll();
-        // TODO: PharmacyManager.load();
-        // TODO: BillingManager.load();
+        PharmacyManager.load();
+        BillingManager.load();
 
         // registered LAST: if a load above crashes we never save half-loaded data
         Runtime.getRuntime().addShutdownHook(new Thread(RunSystem::shutdown));
@@ -37,7 +39,7 @@ public class RunSystem {
             loginManger.logout();
             return "This Account has no valid role";
         }
-        
+
         return null;
 
     }
@@ -49,7 +51,7 @@ public class RunSystem {
     public static void shutdown() {
         PatientFileManager.saveAllPatients();
         AppointmentFileManager.saveAll();
-        // TODO: PharmacyFileManager.saveAll();
-        // TODO: BillingFileManager.saveAll();
+        PharmacyFileManager.saveAll();
+        BillingFileManager.saveAll();
     }
 }

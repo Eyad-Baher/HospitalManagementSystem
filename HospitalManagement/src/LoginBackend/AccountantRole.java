@@ -14,6 +14,8 @@ public class AccountantRole extends BaseRole {
         super("Accountant",
                 Access.OVERVIEW,
                 Access.BILLING,
-                Access.REPORTS);
+                Access.REPORTS,
+                Access.RECORD_PAYMENT,
+                Access.APPLY_DISCOUNT);
     }
 }

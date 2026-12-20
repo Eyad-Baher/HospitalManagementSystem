@@ -9,8 +9,9 @@ package LoginBackend;
  * @author HP
  */
 public class Access {
-    
-        private Access() { }
+
+    private Access() {
+    }
 
     // screens 
     public static final String OVERVIEW = "OVERVIEW";
@@ -22,8 +23,11 @@ public class Access {
     public static final String REPORTS = "REPORTS";
 
     // permissions 
+    public static final String DISPENSE_MEDICATION = "DISPENSE_MEDICATION";
+    public static final String RECORD_PAYMENT = "RECORD_PAYMENT";
+    public static final String APPLY_DISCOUNT = "APPLY_DISCOUNT";
     public static final String BOOK_APPOINTMENT = "BOOK_APPOINTMENT";
     public static final String RESCHEDULE_APPOINTMENT = "RESCHEDULE_APPOINTMENT";
     public static final String CANCEL_APPOINTMENT = "CANCEL_APPOINTMENT";
-    
+
 }

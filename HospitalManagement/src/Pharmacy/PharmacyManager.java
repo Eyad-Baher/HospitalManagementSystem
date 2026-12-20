@@ -4,13 +4,15 @@
  */
 package Pharmacy;
 
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
 import java.util.ArrayList;
 
 /**
  *
  * @author Lina Islam
  */
-    public class PharmacyManager {
+public class PharmacyManager {
 
     private static ArrayList<Medication> medications = new ArrayList<>();
     private static ArrayList<Prescription> prescriptions = new ArrayList<>();
@@ -30,7 +32,6 @@ import java.util.ArrayList;
         PharmacyFileManager.loadPrescriptionDetails();
     }
 
-
     public static Medication searchMedicationById(String id) {
         for (Medication m : medications) {
             if (m.getId().equals(id)) {
@@ -49,7 +50,7 @@ import java.util.ArrayList;
         }
         return result;
     }
-    
+
     public static Prescription searchPrescriptionById(String id) {
         for (Prescription p : prescriptions) {
             if (p.getPrescriptionId().equals(id)) {
@@ -102,7 +103,7 @@ import java.util.ArrayList;
         }
         return null;
     }
-    
+
     public static ArrayList<Prescription> getPendingPrescriptions() {
         ArrayList<Prescription> result = new ArrayList<>();
         for (Prescription p : prescriptions) {
@@ -112,7 +113,7 @@ import java.util.ArrayList;
         }
         return result;
     }
-    
+
     public static String dispense(String prescriptionId, String medicationId, int quantity) {
         Prescription p = searchPrescriptionById(prescriptionId);
         if (p == null) {
@@ -150,6 +151,8 @@ import java.util.ArrayList;
             p.setPresStatus(oldStatus, p.getRejectionReason());
             return "Could not save the data. Nothing was dispensed.";
         }
+        HospitalEvents.publish(new Events("Dispensed " + quantity + " x " + item.getMedicationName()
+                + " (" + prescriptionId + ")", Events.LEVEL_ACTIVITY, Events.LEVEL_COUNTERS));
         return null;
     }
 
@@ -168,9 +171,9 @@ import java.util.ArrayList;
             p.setPresStatus("PENDING", "");
             return "Could not save the data. The prescription was not rejected.";
         }
+
         return null;
     }
-
 
     public static double getDispensedCost(Prescription p) {
         double total = 0;
@@ -179,6 +182,5 @@ import java.util.ArrayList;
         }
         return total;
     }
-    
-    
-    }
+
+}

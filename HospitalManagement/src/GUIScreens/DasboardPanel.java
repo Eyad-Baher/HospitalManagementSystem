@@ -9,6 +9,8 @@ package GUIScreens;
  * @author abdel
  */
 import Appointments.*;
+import Billing.BillingManager;
+import Billing.Payment;
 import DasboardService.*;
 import Patient.*;
 import PatientQueue.QueueManager;
@@ -106,9 +108,9 @@ public class DasboardPanel extends javax.swing.JPanel {
     private double revenueToday() {
         double total = 0;
         LocalDate today = LocalDate.now();
-        for (Prescription p : PharmacyManager.getPrescriptions()) {
+        for (Payment p : BillingManager.getPayments()) {
             if (p.getDate().equals(today)) {
-                total += PharmacyManager.getDispensedCost(p);
+                total += p.getAmount();
             }
         }
         return total;

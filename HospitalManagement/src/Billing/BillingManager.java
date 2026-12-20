@@ -4,6 +4,8 @@
  */
 package Billing;
 
+import DasboardService.Events;
+import DasboardService.HospitalEvents;
 import Pharmacy.PharmacyManager;
 import Pharmacy.Prescription;
 import Pharmacy.PrescriptionItem;
@@ -14,6 +16,7 @@ import java.util.ArrayList;
  * @author Lina Islam
  */
 public class BillingManager {
+
     private static ArrayList<Invoice> invoices = new ArrayList<>();
     private static ArrayList<InvoiceItem> invoiceItems = new ArrayList<>();
     private static ArrayList<Payment> payments = new ArrayList<>();
@@ -38,8 +41,7 @@ public class BillingManager {
         BillingFileManager.loadInvoiceItemDetails();
         BillingFileManager.loadPaymentDetails();
     }
-    
-    
+
     public static Invoice searchInvoiceById(String id) {
         for (Invoice inv : invoices) {
             if (inv.getInvoiceId().equals(id)) {
@@ -49,7 +51,6 @@ public class BillingManager {
         return null;
     }
 
-    
     public static ArrayList<Invoice> searchInvoices(String text) {
         ArrayList<Invoice> result = new ArrayList<>();
         String t = text == null ? "" : text.trim().toLowerCase();
@@ -61,7 +62,6 @@ public class BillingManager {
         return result;
     }
 
-    
     public static ArrayList<InvoiceItem> getItemsOfInvoice(String invoiceId) {
         ArrayList<InvoiceItem> result = new ArrayList<>();
         for (InvoiceItem i : invoiceItems) {
@@ -72,7 +72,6 @@ public class BillingManager {
         return result;
     }
 
-    
     public static ArrayList<Payment> getPaymentsOfInvoice(String invoiceId) {
         ArrayList<Payment> result = new ArrayList<>();
         for (Payment p : payments) {
@@ -128,7 +127,7 @@ public class BillingManager {
         }
         return null;
     }
-    
+
     public static String setDiscount(String invoiceId, double discount) {
         Invoice inv = searchInvoiceById(invoiceId);
         if (inv == null) {
@@ -159,8 +158,6 @@ public class BillingManager {
         return null;
     }
 
- 
-
     public static String recordPayment(String invoiceId, double amount, PaymentStrategy method) {
         Invoice inv = searchInvoiceById(invoiceId);
         if (inv == null) {
@@ -172,7 +169,7 @@ public class BillingManager {
         if (!(amount > 0)) {
             return "Payment amount must be greater than 0.";
         }
-        amount = round2(amount);   
+        amount = round2(amount);
         if (amount <= 0) {
             return "Payment amount must be greater than 0.";
         }
@@ -195,9 +192,10 @@ public class BillingManager {
             inv.setStatus(oldStatus);
             return "Could not save the data. The payment was not recorded.";
         }
+        HospitalEvents.publish(new Events("Payment of " + String.format("%.2f", amount)
+                + " received for " + invoiceId, Events.LEVEL_ACTIVITY, Events.LEVEL_COUNTERS));
         return null;
     }
-
 
     // checks one invoice item; returns an error message or null
     private static String itemValidation(String description, int quantity, double unitPrice) {
@@ -216,7 +214,6 @@ public class BillingManager {
         return null;
     }
 
-    
     private static double calculateSubtotal(String invoiceId) {
         double sum = 0;
         for (InvoiceItem i : invoiceItems) {
@@ -227,7 +224,6 @@ public class BillingManager {
         return round2(sum);
     }
 
-    
     private static void refreshStatus(Invoice inv) {
         if (round2(inv.getBalance()) == 0) {
             inv.setStatus("PAID");
@@ -237,11 +233,10 @@ public class BillingManager {
             inv.setStatus("UNPAID");
         }
     }
-    
+
     // Helper for precision errors
     private static double round2(double value) {
         return Math.round(value * 100.0) / 100.0;
     }
-    
-    
+
 }
