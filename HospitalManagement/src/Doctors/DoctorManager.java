@@ -15,9 +15,32 @@ public class DoctorManager {
     private static ArrayList<Doctor> doctorList= new ArrayList<>();
     
     public static Doctor searchById(String doctorId) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        //throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        for (Doctor d: DoctorManager.doctorList)
+        {
+            if(d.getId()==doctorId)
+                return d;
+        }
+        return null;
     }
-
+    
+    public static Doctor searchActiveDrById(String Id)
+    {
+        if(searchById(Id)==null)
+        {
+            //no doctor found
+            return null;
+        }
+        for(Doctor d: DoctorManager.doctorList)
+        {
+            if(d.isActive())
+                return d;
+        }
+        
+        //no active doctors
+        return null;
+    }
+    
     public static ArrayList<Doctor> getDoctorList() {
         return doctorList;
     }
