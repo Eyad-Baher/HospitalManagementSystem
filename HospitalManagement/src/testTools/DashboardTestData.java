@@ -30,18 +30,8 @@ public class DashboardTestData {
 
     public static final String FAKE_DOCTOR_ID = "TEST-D1";
 
-    private static final Doctor DOCTOR = new Doctor() {
-        @Override
-        public String getDoctorId() {
-            return FAKE_DOCTOR_ID;
-        }
-    };
-    private static final Department DEPT = new Department() {
-        @Override
-        public String getDepartmentId() {
-            return "TEST-DEP1";
-        }
-    };
+    private static final Doctor DOCTOR = new Doctor(FAKE_DOCTOR_ID, "General Medicine");
+    private static final Department DEPT = new Department("TEST-DEP1", "General Medicine");
 
     private static final ArrayList<Appointment> normalAppointments = new ArrayList<>(); // can be advanced / cancelled
     private static final ArrayList<Appointment> queueAppointments = new ArrayList<>();  // belong to the waiting queue

@@ -80,7 +80,7 @@ public class PatientFileManager {
 
                 try {
                     Patient p = parseDetails(line);
-                    PatientManager.addPatient(p);
+                    PatientManager.getPatients().add(p);
                     AppointmentFileManager.loadPatientAppointments(p.getPatientId());
                     idDetails = p.getPatientId().split("-");
                 } catch (RuntimeException ex) {

@@ -1,17 +1,31 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Departments;
 
-/**
- *
- * @author HP
- */
+import java.util.ArrayList;
+
+// TEMP stand-in: same 7 names as your department combo box
 public class DepartmentManager {
 
-    public static Department searchById(String departmentId) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    private static final ArrayList<Department> departments = new ArrayList<>();
+
+    static {
+        String[] names = {"Cardiology", "Pediatrics", "Dermatology", "Neurology",
+            "Orthopedics", "General Medicine", "Dentistry"};
+        for (int i = 0; i < names.length; i++) {
+            departments.add(new Department("DEP-" + (i + 1), names[i]));
+        }
     }
-    
+
+    public static Department searchById(String departmentId) {
+        for (Department d : departments) {
+            if (d.getDepartmentId().equals(departmentId)) return d;
+        }
+        return null;
+    }
+
+    public static Department searchByName(String name) {
+        for (Department d : departments) {
+            if (d.getDepartmentName().equals(name)) return d;
+        }
+        return null;
+    }
 }

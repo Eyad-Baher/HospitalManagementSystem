@@ -1,5 +1,6 @@
-MED-0,Paracetamol,Painkiller,200,50,12.0
-MED-1,Amoxicillin,Antibiotic,80,30,35.0
-MED-2,Ibuprofen,Painkiller,15,40,18.0
-MED-3,Omeprazole,Stomach,120,25,22.0
-MED-4,Cetirizine,Allergy,0,20,9.0
+MED-1,Paracetamol,Analgesic,120,20,15.0
+MED-2,Amoxicillin,Antibiotic,60,15,45.0
+MED-3,Ibuprofen,Anti-inflammatory,80,20,20.0
+MED-4,Omeprazole,Gastrointestinal,15,20,35.0
+MED-5,Cetirizine,Antihistamine,50,10,18.5
+MED-6,Metformin,Diabetes,10,15,30.0

@@ -4,6 +4,15 @@
  */
 package GUIScreens;
 
+import Patient.*;
+import Doctors.*;
+import Appointments.*;
+import Departments.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author abdel
@@ -13,8 +22,29 @@ public class AppointmentsPanel extends javax.swing.JPanel {
     /**
      * Creates new form AppointmentsPanel
      */
+    private Patient selectedPatient;
+    private final java.util.List<Doctors.Doctor> doctors = new java.util.ArrayList<>();
+    private final java.util.List<java.time.LocalDateTime> slots = new java.util.ArrayList<>();
+    private boolean loading;   // true while combos are being refilled, so their handlers do nothing
+
     public AppointmentsPanel() {
         initComponents();
+        patientIDLabelGenerated.setText("-");
+        loadDoctors();
+    }
+
+    private void findPatient() {
+        selectedPatient = null;
+        String first = firstNameField.getText().trim();
+        String last = firstNameField1.getText().trim();
+        for (Patient p : PatientManager.getPatients()) {
+            if (p.getPatientFirstName().equalsIgnoreCase(first)
+                    && p.getPatientLastName().equalsIgnoreCase(last)) {
+                selectedPatient = p;
+                break;                       // two patients with the same name: first one wins, see note below
+            }
+        }
+        patientIDLabelGenerated.setText(selectedPatient == null ? "Not found" : selectedPatient.getPatientId());
     }
 
     /**
@@ -40,6 +70,7 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         docotrComboBox = new javax.swing.JComboBox<>();
         chooseTimeLabel = new javax.swing.JLabel();
         timeComboBox = new javax.swing.JComboBox<>();
+        BookButton = new javax.swing.JButton();
 
         appointmentBookingLabel.setFont(new java.awt.Font("Serif", 1, 36)); // NOI18N
         appointmentBookingLabel.setText("Appointment Booking");
@@ -86,6 +117,9 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         timeComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { }));
         timeComboBox.addActionListener(this::timeComboBoxActionPerformed);
 
+        BookButton.setText("Book Appointment");
+        BookButton.addActionListener(this::BookButtonActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -115,7 +149,8 @@ public class AppointmentsPanel extends javax.swing.JPanel {
                     .addComponent(chooseDoctorLabel)
                     .addComponent(docotrComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(chooseTimeLabel)
-                    .addComponent(timeComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(timeComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(BookButton, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(130, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -145,7 +180,9 @@ public class AppointmentsPanel extends javax.swing.JPanel {
                 .addComponent(chooseTimeLabel)
                 .addGap(18, 18, 18)
                 .addComponent(timeComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(80, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addComponent(BookButton, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(58, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -159,18 +196,91 @@ public class AppointmentsPanel extends javax.swing.JPanel {
 
     private void departmentComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_departmentComboBoxActionPerformed
         // TODO add your handling code here:
+        if (!loading)
+            loadDoctors();
     }//GEN-LAST:event_departmentComboBoxActionPerformed
 
     private void docotrComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_docotrComboBoxActionPerformed
         // TODO add your handling code here:
+        if (!loading)
+            loadSlots();
     }//GEN-LAST:event_docotrComboBoxActionPerformed
 
     private void timeComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_timeComboBoxActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_timeComboBoxActionPerformed
 
+    private void BookButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BookButtonActionPerformed
+        // TODO add your handling code here:
+
+        findPatient();
+        if (selectedPatient == null) {
+            JOptionPane.showMessageDialog(this, "Enter a registered patient's first and last name.");
+            return;
+        }
+        int d = docotrComboBox.getSelectedIndex();
+        int t = timeComboBox.getSelectedIndex();
+        if (d == -1 || t == -1) {
+            JOptionPane.showMessageDialog(this, "Choose a doctor and a time.");
+            return;
+        }
+        //Department dept = /* TODO (teammate): the Department for departmentComboBox's selected name */ ;
+        Department dept = DepartmentManager.searchByName((String) departmentComboBox.getSelectedItem());
+        LocalDateTime when = slots.get(t);
+
+        Appointment a = AppointmentManager.book(selectedPatient.getPatientId(), doctors.get(d), dept,
+                when.getDayOfMonth(), when.getMonthValue(), when.getYear(), when.getHour(), when.getMinute());
+
+        if (a == null) {
+            JOptionPane.showMessageDialog(this, AppointmentManager.getLastError());
+            loadSlots();          // the slot may have just been taken
+            return;
+        }
+        JOptionPane.showMessageDialog(this, "Booked: " + a.getAppointmentID());
+        java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(this);
+        if (w != null)
+            w.dispose();      // closes the "Book Appointment" frame your viewer opens
+    }//GEN-LAST:event_BookButtonActionPerformed
+
+    private void loadDoctors() {
+        loading = true;
+        doctors.clear();
+        docotrComboBox.removeAllItems();
+        String dept = (String) departmentComboBox.getSelectedItem();
+        for (Doctor d : DoctorManager.getByDepartment(dept)) {
+            doctors.add(d);
+            docotrComboBox.addItem(d.getDoctorId());
+        }
+        loading = false;
+        loadSlots();
+    }
+
+    private void loadSlots() {
+        loading = true;
+        slots.clear();
+        timeComboBox.removeAllItems();
+        int i = docotrComboBox.getSelectedIndex();
+        if (i != -1) {
+            String doctorId = doctors.get(i).getDoctorId();
+            java.time.format.DateTimeFormatter fmt
+                    = java.time.format.DateTimeFormatter.ofPattern("EEE dd/MM/yyyy  HH:mm");
+            LocalDateTime now = LocalDateTime.now();
+            for (int d = 0; d < 14; d++) {
+                LocalDate date = LocalDate.now().plusDays(d);
+                for (LocalTime t = LocalTime.of(9, 0); t.isBefore(LocalTime.of(17, 0)); t = t.plusMinutes(30)) {
+                    LocalDateTime when = LocalDateTime.of(date, t);
+                    if (when.isAfter(now) && AppointmentManager.isSlotAvailable(doctorId, when, null)) {
+                        slots.add(when);
+                        timeComboBox.addItem(fmt.format(when));
+                    }
+                }
+            }
+        }
+        loading = false;
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BookButton;
     private javax.swing.JLabel appointmentBookingLabel;
     private javax.swing.JLabel chooseDepartmentLabel;
     private javax.swing.JLabel chooseDoctorLabel;
@@ -186,4 +296,5 @@ public class AppointmentsPanel extends javax.swing.JPanel {
     private javax.swing.JLabel patientIDLabelGenerated;
     private javax.swing.JComboBox<String> timeComboBox;
     // End of variables declaration//GEN-END:variables
+
 }

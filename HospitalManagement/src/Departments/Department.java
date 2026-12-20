@@ -1,17 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Departments;
 
-/**
- *
- * @author HP
- */
+// TEMP stand-in
 public class Department {
+    private final String departmentId;
+    private final String departmentName;
 
-    public String getDepartmentId() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public Department(String departmentId, String departmentName) {
+        this.departmentId = departmentId;
+        this.departmentName = departmentName;
     }
-    
+
+    public String getDepartmentId() { return departmentId; }
+    public String getDepartmentName() { return departmentName; }
 }

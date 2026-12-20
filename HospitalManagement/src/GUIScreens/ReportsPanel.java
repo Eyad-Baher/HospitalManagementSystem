@@ -5,6 +5,17 @@
 package GUIScreens;
 
 import TimeManager.AllTimeManager;
+import Appointments.Appointment;
+import Appointments.AppointmentManager;
+import Patient.Patient;
+import Patient.PatientManager;
+import Pharmacy.PharmacyManager;
+import Pharmacy.Prescription;
+import Pharmacy.PrescriptionItem;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -15,14 +26,17 @@ public class ReportsPanel extends javax.swing.JPanel {
     /**
      * Creates new form ReportsPanel
      */
+    private DefaultTableModel appointmentsModel;
+    private DefaultTableModel treatmentModel;
+
     public ReportsPanel() {
         initComponents();
-        
+
         yearComboBox.removeAllItems();
         for (int i = AllTimeManager.getYear(); i >= 1900; i--) {
             yearComboBox.addItem(String.valueOf(i));
         }
-        
+
         monthComboBox.removeAllItems();
         monthComboBox.addItem("January");
         monthComboBox.addItem("February");
@@ -36,9 +50,9 @@ public class ReportsPanel extends javax.swing.JPanel {
         monthComboBox.addItem("October");
         monthComboBox.addItem("November");
         monthComboBox.addItem("December");
-        
+
         dayComboBox.removeAllItems();
-        
+
         for (int i = 1; i <= 31; i++) {
             if ((monthComboBox.getSelectedItem().equals("September") || monthComboBox.getSelectedItem().equals("April") || monthComboBox.getSelectedItem().equals("June") || monthComboBox.getSelectedItem().equals("November")) && i > 30) {
                 break;
@@ -48,13 +62,89 @@ public class ReportsPanel extends javax.swing.JPanel {
                     break;
                 } else if (i > 28 && !AllTimeManager.isLeapYear(year)) {
                     break;
-                    
+
                 }
             }
             dayComboBox.addItem(String.valueOf(i));
         }
-        
-    
+        appointmentsModel = (DefaultTableModel) appointmentsTable.getModel();
+        treatmentModel = (DefaultTableModel) treatmentTable.getModel();
+        treatmentModel.setColumnIdentifiers(new String[]{
+            "Prescription ID", "Patient ID", "Items Dispensed", "Cost"});   // the form still says "Title 1..4"
+
+        LocalDate today = LocalDate.now();                 // open on today's date
+        yearComboBox.setSelectedItem(String.valueOf(today.getYear()));
+        monthComboBox.setSelectedIndex(today.getMonthValue() - 1);
+        dayComboBox.setSelectedItem(String.valueOf(today.getDayOfMonth()));
+        generateReport();
+    }
+
+    private void generateReport() {
+        if (dayComboBox.getSelectedItem() == null) {
+            return;
+        }
+        int day = Integer.parseInt(dayComboBox.getSelectedItem().toString());
+        int month = monthComboBox.getSelectedIndex() + 1;
+        int year = Integer.parseInt(yearComboBox.getSelectedItem().toString());
+
+        // appointments of that day
+        ArrayList<Appointment> list = AppointmentManager.getByDay(day, month, year);
+        list.sort(Comparator.comparingInt(Appointment::getHour).thenComparingInt(Appointment::getMinute));
+
+        appointmentsModel.setRowCount(0);
+        int completed = 0, booked = 0, cancelled = 0;
+        for (Appointment a : list) {
+            Patient p = PatientManager.searchById(a.getPatientID());
+            appointmentsModel.addRow(new Object[]{
+                String.format("%02d:%02d", a.getHour(), a.getMinute()),
+                a.getAppointmentID(),
+                a.getPatientID(),
+                p == null ? "(deleted patient)" : p.getPatientFirstName() + " " + p.getPatientLastName(),
+                a.getAppointmentDepDoctor().getDepartmentId(),
+                a.getAppointmentDoctor().getDoctorId()
+            });
+            switch (a.getAppointmentStatus().name()) {
+                case "COMPLETED":
+                    completed++;
+                    break;
+                case "BOOKED":
+                    booked++;
+                    break;
+                case "CANCELLED":
+                    cancelled++;
+                    break;
+                default:
+                    break;
+            }
+        }
+        completedAppointmentsLabelCount.setText(String.valueOf(completed));
+        bookedAppointmentsLabelCount.setText(String.valueOf(booked));
+        cancelledAppointmentsLabelCount.setText(String.valueOf(cancelled));
+        rescheduledAppointmentsLabelCount.setText("-");
+
+        // pharmacy: prescriptions of that day that had something dispensed
+        LocalDate date = LocalDate.of(year, month, day);
+        treatmentModel.setRowCount(0);
+        int itemsSold = 0;
+        double revenue = 0;
+        for (Prescription rx : PharmacyManager.getPrescriptions()) {
+            if (!rx.getDate().equals(date)) {
+                continue;
+            }
+            int qty = 0;
+            for (PrescriptionItem item : rx.getItems()) {
+                qty += item.getDispensedQty();
+            }
+            if (qty == 0) {
+                continue;                       // pending or rejected: nothing sold
+            }
+            double cost = PharmacyManager.getDispensedCost(rx);
+            treatmentModel.addRow(new Object[]{rx.getPrescriptionId(), rx.getPatientId(), qty, String.format("%.2f", cost)});
+            itemsSold += qty;
+            revenue += cost;
+        }
+        itemsSoldLabelCount.setText(String.valueOf(itemsSold));
+        totalRevenueLabelCount.setText(String.format("%.2f", revenue));
     }
 
     /**
@@ -339,6 +429,8 @@ public class ReportsPanel extends javax.swing.JPanel {
 
     private void generateReportButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_generateReportButtonActionPerformed
         // TODO add your handling code here:
+        generateReport();
+
     }//GEN-LAST:event_generateReportButtonActionPerformed
 
 
@@ -369,14 +461,14 @@ public class ReportsPanel extends javax.swing.JPanel {
     private javax.swing.JComboBox<String> yearComboBox;
     // End of variables declaration//GEN-END:variables
 
-private void updateDays() {
-        
+    private void updateDays() {
+
         if (monthComboBox.getSelectedItem() == null) {
             return;
         }
         int oldDay = dayComboBox.getSelectedIndex();
         dayComboBox.removeAllItems();
-        
+
         for (int i = 1; i <= 31; i++) {
             if ((monthComboBox.getSelectedItem().equals("September") || monthComboBox.getSelectedItem().equals("April") || monthComboBox.getSelectedItem().equals("June") || monthComboBox.getSelectedItem().equals("November")) && i > 30) {
                 break;
@@ -386,15 +478,15 @@ private void updateDays() {
                     break;
                 } else if (i > 28 && year % 4 != 0) {
                     break;
-                    
+
                 }
             }
             dayComboBox.addItem(String.valueOf(i));
         }
-        
+
         if (oldDay >= 0) {
             dayComboBox.setSelectedIndex(Math.min(oldDay, dayComboBox.getItemCount() - 1));
         }
-        
+
     }
 }
