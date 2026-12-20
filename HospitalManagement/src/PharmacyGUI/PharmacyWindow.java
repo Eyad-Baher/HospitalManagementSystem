@@ -5,7 +5,10 @@
 package PharmacyGUI;
 
 import Pharmacy.*;
+import java.awt.GridLayout;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 /**
@@ -189,19 +192,41 @@ public class PharmacyWindow extends javax.swing.JFrame {
 
     private void addMedicationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addMedicationButtonActionPerformed
         // TODO add your handling code here:
-        String name = JOptionPane.showInputDialog(this, "Name:");
-        if (name == null) return;
-        String cat = JOptionPane.showInputDialog(this, "Category:");
-        if (cat == null) return;
-        try {
-            int stock = Integer.parseInt(JOptionPane.showInputDialog(this, "Stock:"));
-            int reorder = Integer.parseInt(JOptionPane.showInputDialog(this, "Reorder level:"));
-            double price = Double.parseDouble(JOptionPane.showInputDialog(this, "Price:"));
-            showMsg(PharmacyManager.addMedication(name, cat, stock, reorder, price));
-            fillMedsTable("");
-        } catch (Exception ex) {
-            showMsg("Invalid input.");
+        JTextField nameField = new JTextField(15);
+        JTextField categoryField = new JTextField(15);
+        JTextField stockField = new JTextField(15);
+        JTextField reorderField = new JTextField(15);
+        JTextField priceField = new JTextField(15);
+
+        JPanel panel = new JPanel(new GridLayout(0, 2, 5, 8));
+        panel.add(new JLabel("Name:"));
+        panel.add(nameField);
+        panel.add(new JLabel("Category:"));
+        panel.add(categoryField);
+        panel.add(new JLabel("Stock:"));
+        panel.add(stockField);
+        panel.add(new JLabel("Reorder level:"));
+        panel.add(reorderField);
+        panel.add(new JLabel("Price:"));
+        panel.add(priceField);
+
+        int choice = JOptionPane.showConfirmDialog(this, panel, "Add Medication",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) {
+            return;   // cancelled
         }
+        try {
+            String name = nameField.getText();
+            String category = categoryField.getText();
+            int stock = Integer.parseInt(stockField.getText().trim());
+            int reorder = Integer.parseInt(reorderField.getText().trim());
+            double price = Double.parseDouble(priceField.getText().trim());
+            showMsg(PharmacyManager.addMedication(name, category, stock, reorder, price));
+            fillMedsTable("");
+        } catch (NumberFormatException ex) {
+            showMsg("Stock, reorder level and price must be numbers.");
+        }
+   
     }//GEN-LAST:event_addMedicationButtonActionPerformed
 
     private void addStockButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addStockButtonActionPerformed

@@ -1,12 +1,12 @@
-RX-001,PAT001,DOC001,2026-12-01,PENDING,,MED-001,Panadol,500 mg,Every 8 hours,5 days,After meals,15,0,2.5
-RX-002,PAT002,DOC002,2026-12-02,DISPENSED,,MED-002,Amoxicillin,500 mg,Every 8 hours,7 days,Complete the course,21,21,4.75
-RX-003,PAT003,DOC001,2026-12-03,REJECTED,Invalid prescription,MED-003,Ibuprofen,200 mg,Twice daily,3 days,Take with food,6,0,1.8
-RX-004,PAT004,DOC003,2026-12-04,PENDING,,MED-004,Cetirizine,10 mg,Once daily,10 days,At bedtime,10,0,3.2
-RX-005,PAT005,DOC002,2026-12-05,PARTIAL,,MED-001,Panadol,500 mg,Every 8 hours,4 days,After meals,12,6,2.5
-RX-006,PAT006,DOC004,2026-12-06,DISPENSED,,MED-005,Omeprazole,20 mg,Once daily,14 days,Before breakfast,14,14,6
-RX-007,PAT007,DOC003,2026-12-07,PENDING,,MED-006,Metformin,500 mg,Twice daily,30 days,With meals,60,0,1.25
-RX-008,PAT008,DOC001,2026-12-08,REJECTED,Medication unavailable,MED-007,Azithromycin,250 mg,Once daily,5 days,As directed,5,0,8.5
-RX-009,PAT009,DOC004,2026-12-09,PENDING,,MED-008,Vitamin D3,1000 IU,Once daily,30 days,After lunch,30,0,2
-RX-010,PAT010,DOC002,2026-12-10,DISPENSED,,MED-009,Loratadine,10 mg,Once daily,7 days,As needed,7,7,3.75
-RX-011,PAT011,DOC005,2026-12-11,PENDING,,MED-010,Salbutamol,2 mg,Three times daily,5 days,Follow doctor instructions,15,0,5.25
-RX-012,PAT012,DOC005,2026-12-12,PARTIAL,,MED-003,Ibuprofen,200 mg,Twice daily,5 days,Take with food,10,4,1.8
+RX-001,PAT001,DOC001,12/1/2026,PENDING,,MED-001,Panadol,500 mg,Every 8 hours,5 days,After meals,15,0,2.5
+RX-002,PAT002,DOC002,12/2/2026,DISPENSED,,MED-002,Amoxicillin,500 mg,Every 8 hours,7 days,Complete the course,21,21,4.75
+RX-003,PAT003,DOC001,12/3/2026,REJECTED,Invalid prescription,MED-003,Ibuprofen,200 mg,Twice daily,3 days,Take with food,6,0,1.8
+RX-004,PAT004,DOC003,12/4/2026,PENDING,,MED-004,Cetirizine,10 mg,Once daily,10 days,At bedtime,10,0,3.2
+RX-005,PAT005,DOC002,12/5/2026,PARTIAL,,MED-001,Panadol,500 mg,Every 8 hours,4 days,After meals,12,6,2.5
+RX-006,PAT006,DOC004,12/6/2026,DISPENSED,,MED-005,Omeprazole,20 mg,Once daily,14 days,Before breakfast,14,14,6
+RX-007,PAT007,DOC003,12/7/2026,PENDING,,MED-006,Metformin,500 mg,Twice daily,30 days,With meals,60,0,1.25
+RX-008,PAT008,DOC001,12/8/2026,REJECTED,Medication unavailable,MED-007,Azithromycin,250 mg,Once daily,5 days,As directed,5,0,8.5
+RX-009,PAT009,DOC004,12/9/2026,PENDING,,MED-008,Vitamin D3,1000 IU,Once daily,30 days,After lunch,30,0,2
+RX-010,PAT010,DOC002,12/10/2026,DISPENSED,,MED-009,Loratadine,10 mg,Once daily,7 days,As needed,7,7,3.75
+RX-011,PAT011,DOC005,12/11/2026,PENDING,,MED-010,Salbutamol,2 mg,Three times daily,5 days,Follow doctor instructions,15,0,5.25
+RX-012,PAT012,DOC005,12/12/2026,PARTIAL,,MED-003,Ibuprofen,200 mg,Twice daily,5 days,Take with food,10,4,1.8

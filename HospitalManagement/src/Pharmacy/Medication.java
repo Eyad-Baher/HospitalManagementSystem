@@ -37,7 +37,7 @@ public class Medication {
         if(id.startsWith("MED-")){
             int num = Integer.parseInt(id.substring(4));
             if(num>=medCount)
-                medCount=num+1;
+                medCount=num;
         }
     }
 
