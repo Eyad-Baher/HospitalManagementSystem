@@ -5,6 +5,8 @@
 package Doctors;
 
 import Departments.Department;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 /**
  *
@@ -12,16 +14,47 @@ import Departments.Department;
  */
 public class Doctor {
 
-    private /*final*/ String Id;
+    private final String Id;
     private String firstName;
     private String lastName;
     private String phoneNum;
     private Department department;
     private double consultationFee;
-    private double appointmentDuration;
+    private int appointmentDuration=30;
+    private WorkingSchedule workingSchedule;
     private boolean active;
+    private static int doctorCount=0;
+
+    public Doctor(String Id, String firstName, String lastName, String phoneNum, Department department, double consultationFee, int appointmentDuration, WorkingSchedule workingSchedule, boolean active) {
+        this.Id = Id;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.phoneNum = phoneNum;
+        this.department = department;
+        this.consultationFee = consultationFee;
+        this.appointmentDuration = appointmentDuration;
+        this.workingSchedule=workingSchedule;
+        this.active = active;
+    }
     
+    public Doctor(String firstName, String lastName, String phoneNum, Department department, double consultationFee, int appointmentDuration, WorkingSchedule workingSchedule, boolean active) {
+        this.Id = generateDoctorId();
+        doctorCount++;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.phoneNum = phoneNum;
+        this.department = department;
+        this.consultationFee = consultationFee;
+        this.appointmentDuration = appointmentDuration;
+        this.workingSchedule=workingSchedule;
+        this.active = active;
+    }
     
+    public static String generateDoctorId()
+    {
+        String Id="Dr-"+doctorCount;
+        return Id;
+    }
     
     public String getDoctorId() {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
@@ -55,10 +88,26 @@ public class Doctor {
         return appointmentDuration;
     }
 
+    public WorkingSchedule getWorkingSchedule() {
+        return workingSchedule;
+    }
+
     public boolean isActive() {
         return active;
     }
-
     
-        
+    //eyad wanted it
+    public String getDoctorsDepId()
+    {
+        return this.getDepartment().getId();
+    }
+
+    public boolean isAvailableToWork(LocalDate date, LocalTime start)
+    {
+        if(!workingSchedule.isWithinWorkingHours(date, start,appointmentDuration))
+        {
+            return false;
+        }
+        return true;
+    }
 }
