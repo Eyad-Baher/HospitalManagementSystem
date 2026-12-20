@@ -31,6 +31,8 @@ public class MainFrame extends javax.swing.JFrame {
         PatientsQueuePanel patientsQueuePanel= new PatientsQueuePanel();
         contentPanel.add(patientsQueuePanel, "Patient Queue");
         
+        ReportsPanel reportsPanel= new ReportsPanel();
+        contentPanel.add(reportsPanel, "Reports");   
     }
 
     /**
@@ -48,6 +50,7 @@ public class MainFrame extends javax.swing.JFrame {
         patientsButton = new javax.swing.JToggleButton();
         appointmentsButton = new javax.swing.JToggleButton();
         jToggleButton1 = new javax.swing.JToggleButton();
+        jToggleButton2 = new javax.swing.JToggleButton();
         contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -87,6 +90,13 @@ public class MainFrame extends javax.swing.JFrame {
         jToggleButton1.addActionListener(this::jToggleButton1ActionPerformed);
         Sidebar.add(jToggleButton1);
 
+        jToggleButton2.setBackground(new java.awt.Color(15, 42, 67));
+        jToggleButton2.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        jToggleButton2.setForeground(new java.awt.Color(255, 255, 255));
+        jToggleButton2.setText("Reports");
+        jToggleButton2.addActionListener(this::jToggleButton2ActionPerformed);
+        Sidebar.add(jToggleButton2);
+
         getContentPane().add(Sidebar, java.awt.BorderLayout.LINE_START);
 
         contentPanel.setLayout(new java.awt.CardLayout());
@@ -115,6 +125,11 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Patient Queue");
     }//GEN-LAST:event_jToggleButton1ActionPerformed
+
+    private void jToggleButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jToggleButton2ActionPerformed
+        // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Reports");
+    }//GEN-LAST:event_jToggleButton2ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -147,6 +162,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JToggleButton jToggleButton1;
+    private javax.swing.JToggleButton jToggleButton2;
     private javax.swing.JToggleButton overviewButton;
     private javax.swing.JToggleButton patientsButton;
     // End of variables declaration//GEN-END:variables

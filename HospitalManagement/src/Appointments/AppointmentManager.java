@@ -204,6 +204,11 @@ public class AppointmentManager {
         return true;
     }
 
+    public static boolean isSlotAvailable(String doctorId, LocalDateTime when, String excludeId) {
+        return isSlotFree(doctorId, when.getDayOfMonth(), when.getMonthValue(), when.getYear(),
+                when.getHour(), when.getMinute(), excludeId);
+    }
+
     public static boolean reschedule(String id, int day, int month, int year, int hour, int minute) {
         Appointment a = searchByID(id);
         if (a == null) {

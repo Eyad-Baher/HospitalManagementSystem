@@ -4,13 +4,23 @@
  */
 package GUIScreens;
 
+import Appointments.Appointment;
+import Appointments.AppointmentManager;
+import Patient.Patient;
+import Patient.PatientManager;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
 /**
  *
  * @author abdel
  */
 public class RescheduleWindow extends javax.swing.JDialog {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RescheduleWindow.class.getName());
+    private Appointment appointment;
+    private final java.util.List<java.time.LocalDateTime> slots = new java.util.ArrayList<>();
 
     /**
      * Creates new form RescheduleWindow
@@ -18,6 +28,47 @@ public class RescheduleWindow extends javax.swing.JDialog {
     public RescheduleWindow(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+    }
+
+    public RescheduleWindow(java.awt.Frame parent, boolean modal, Appointment appointment) {
+        this(parent, modal);
+        this.appointment = appointment;
+
+        // 1. patient details
+        Patient p = PatientManager.searchById(appointment.getPatientID());
+        if (p != null) {
+            firstNameField.setText(p.getPatientFirstName());
+            firstNameField1.setText(p.getPatientLastName());
+        }
+        patientIDLabelGenerated.setText(appointment.getPatientID());
+
+        departmentComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{appointment.getAppointmentDepDoctor().getDepartmentId()}));
+        docotrComboBox.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{appointment.getAppointmentDoctor().getDoctorId()}));
+        firstNameField.setEnabled(false);
+        firstNameField1.setEnabled(false);
+        departmentComboBox.setEnabled(false);
+        docotrComboBox.setEnabled(false);
+
+        // 3. free slots for the next 14 days (09:00-17:00, every 30 min)
+        String doctorId = appointment.getAppointmentDoctor().getDoctorId();
+        LocalDateTime now = LocalDateTime.now();
+        java.time.format.DateTimeFormatter fmt
+                = java.time.format.DateTimeFormatter.ofPattern("EEE dd/MM/yyyy  HH:mm");
+
+        for (int d = 0; d < 14; d++) {
+            LocalDate date = LocalDate.now().plusDays(d);
+            for (LocalTime t = LocalTime.of(9, 0); t.isBefore(LocalTime.of(17, 0)); t = t.plusMinutes(30)) {
+                LocalDateTime when = LocalDateTime.of(date, t);
+                if (when.isAfter(now)
+                        && AppointmentManager.isSlotAvailable(doctorId, when, appointment.getAppointmentID())) {
+                    slots.add(when);
+                    timeComboBox.addItem(fmt.format(when));
+                }
+            }
+        }
+        saveButton.setEnabled(!slots.isEmpty());
     }
 
     /**
@@ -94,6 +145,7 @@ public class RescheduleWindow extends javax.swing.JDialog {
 
         saveButton.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
         saveButton.setText("Save Details");
+        saveButton.addActionListener(this::saveButtonActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -187,6 +239,22 @@ public class RescheduleWindow extends javax.swing.JDialog {
     private void timeComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_timeComboBoxActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_timeComboBoxActionPerformed
+
+    private void saveButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveButtonActionPerformed
+        // TODO add your handling code here:
+        int i = timeComboBox.getSelectedIndex();
+        if (i == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Choose a new time first.");
+            return;
+        }
+        LocalDateTime t = slots.get(i);
+        if (!AppointmentManager.reschedule(appointment.getAppointmentID(),
+                t.getDayOfMonth(), t.getMonthValue(), t.getYear(), t.getHour(), t.getMinute())) {
+            javax.swing.JOptionPane.showMessageDialog(this, AppointmentManager.getLastError());
+            return;
+        }
+        dispose();
+    }//GEN-LAST:event_saveButtonActionPerformed
 
     /**
      * @param args the command line arguments

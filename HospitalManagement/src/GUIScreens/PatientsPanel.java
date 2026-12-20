@@ -238,11 +238,9 @@ public class PatientsPanel extends javax.swing.JPanel {
             return;
         }
 
-// 1. get the ID from the selected row (convert because of the sorter)
         int modelRow = patientsTable.convertRowIndexToModel(viewRow);
         String id = model.getValueAt(modelRow, 0).toString();
 
-        // 2. find the Patient object with that ID
         Patient patSelected = PatientManager.searchById(id);
         if (patSelected == null) {
             return;

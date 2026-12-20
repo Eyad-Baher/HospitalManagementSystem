@@ -32,7 +32,7 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
         initComponents();
         HospitalEvents.subscribe(this);
         model = (DefaultTableModel) appoitmentsTable.getModel();
-
+        fillTable();
     }
 
     public void fillTable() {
@@ -51,7 +51,8 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
             });
         }
     }
-       private void message(String text) {
+
+    private void message(String text) {
         JOptionPane.showMessageDialog(this, text);
     }
 
@@ -119,10 +120,12 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
         bookAppointmentButton.addActionListener(this::bookAppointmentButtonActionPerformed);
 
         deleteAppointmentButtton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        deleteAppointmentButtton.setText("Delete Appointment");
+        deleteAppointmentButtton.setText("Cancel Appointment");
+        deleteAppointmentButtton.addActionListener(this::deleteAppointmentButttonActionPerformed);
 
         rescheduleAppoitmentButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         rescheduleAppoitmentButton.setText("Reschedule Appointment");
+        rescheduleAppoitmentButton.addActionListener(this::rescheduleAppoitmentButtonActionPerformed);
 
         searchAppointmentButton.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
         searchAppointmentButton.setText("Search Appointment");
@@ -135,27 +138,26 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(bookAppointmentButton)
+                .addGap(18, 18, 18)
+                .addComponent(deleteAppointmentButtton)
+                .addGap(25, 25, 25)
+                .addComponent(rescheduleAppoitmentButton)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(searchAppointmentButton)
+                .addGap(18, 18, 18)
+                .addComponent(searchedForAppointmentField, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(46, 46, 46))
+            .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jScrollPane1))
-                    .addGroup(layout.createSequentialGroup()
                         .addGap(354, 354, 354)
-                        .addComponent(allAppointmentsLabel)
-                        .addGap(0, 0, Short.MAX_VALUE))
+                        .addComponent(allAppointmentsLabel))
                     .addGroup(layout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(bookAppointmentButton)
-                        .addGap(18, 18, 18)
-                        .addComponent(deleteAppointmentButtton)
-                        .addGap(25, 25, 25)
-                        .addComponent(rescheduleAppoitmentButton)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 76, Short.MAX_VALUE)
-                        .addComponent(searchAppointmentButton)
-                        .addGap(18, 18, 18)
-                        .addComponent(searchedForAppointmentField, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(40, 40, 40)))
-                .addContainerGap())
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1117, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(26, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -179,13 +181,50 @@ public class AppointmentsViewerPanel extends javax.swing.JPanel implements DataC
     private void bookAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookAppointmentButtonActionPerformed
         // TODO add your handling code here:
         AppointmentsPanel appointmentsPanel = new AppointmentsPanel();
-        appointmentsPanel.setVisible(true);
+
+        javax.swing.JFrame frame = new javax.swing.JFrame("Book Appointment");
+        frame.setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
+        frame.add(appointmentsPanel);
+        frame.setSize(1000, 600);
+        frame.setVisible(true);
 
     }//GEN-LAST:event_bookAppointmentButtonActionPerformed
 
     private void searchAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchAppointmentButtonActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_searchAppointmentButtonActionPerformed
+
+    private void deleteAppointmentButttonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteAppointmentButttonActionPerformed
+        // TODO add your handling code here:
+        Appointment a = selectedAppointment();
+
+        if (a == null) {
+            return;
+        }
+        int option = JOptionPane.showConfirmDialog(this,
+                "Cancel appointment " + a.getAppointmentID() + "?",
+                "Cancel Appointment", JOptionPane.YES_NO_OPTION);
+        if (option == JOptionPane.YES_OPTION && !AppointmentManager.cancel(a.getAppointmentID())) {
+            message(AppointmentManager.getLastError());
+        }
+    }//GEN-LAST:event_deleteAppointmentButttonActionPerformed
+
+    private void rescheduleAppoitmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rescheduleAppoitmentButtonActionPerformed
+        // TODO add your handling code here:
+        Appointment a = selectedAppointment();
+        if (a == null) {
+            return;
+        }
+        if (!a.canReschedule()) {
+            message("Can't reschedule a " + a.getAppointmentStatus().name() + " appointment.");
+            return;
+        }
+        java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(this);
+        RescheduleWindow win = new RescheduleWindow(parent, true, a);
+        win.setLocationRelativeTo(this);
+        win.setVisible(true);
+        fillTable();
+    }//GEN-LAST:event_rescheduleAppoitmentButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
