@@ -23,6 +23,9 @@ public class Doctor {
     private boolean active;
     private String specialty;
     private static int doctorCount=0;
+    
+    ///
+    private String departmentName;
 
     public Doctor(String Id, String firstName, String lastName, String phoneNum, Department department, double consultationFee, int appointmentDuration, WorkingSchedule workingSchedule, boolean active, String specialty) {
         this.Id = Id;
@@ -49,6 +52,13 @@ public class Doctor {
         this.workingSchedule=workingSchedule;
         this.active = active;
         this.specialty=specialty;
+    }
+    
+    //for testers
+    public Doctor(String Id, String departmentName)
+    {
+        this.Id=Id;
+        this.departmentName=departmentName;
     }
     
     public static String generateDoctorId()
