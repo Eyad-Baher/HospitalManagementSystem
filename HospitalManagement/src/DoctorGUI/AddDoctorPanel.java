@@ -6,9 +6,16 @@ package DoctorGUI;
 
 import Departments.Department;
 import Departments.DepartmentManager;
+import Doctors.Doctor;
+import Doctors.DoctorBuilder;
+import Doctors.DoctorFileManager;
+import Doctors.DoctorManager;
 import Doctors.WorkingSchedule;
 import Validations.FrontValidation;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -28,6 +35,7 @@ public class AddDoctorPanel extends javax.swing.JPanel {
     int duration;
     LocalTime start;
     LocalTime end;
+    String docDepName;
     
     public AddDoctorPanel() {
         initComponents();
@@ -36,7 +44,14 @@ public class AddDoctorPanel extends javax.swing.JPanel {
             comboBoxDepartment.addItem(d.getName());
         }
         startComboBox.removeAllItems();
+        startComboBox.addItem("7am");
+        startComboBox.addItem("8am");
+        startComboBox.addItem("9am");
+
         endComboBox.removeAllItems();
+        endComboBox.addItem("3pm");
+        endComboBox.addItem("4pm");
+        endComboBox.addItem("5pm");
     }
 
     /**
@@ -341,7 +356,7 @@ public class AddDoctorPanel extends javax.swing.JPanel {
             feeField.selectAll();
             return;
         }
-        consultationFee=Double.parseDouble(specialtyField.getText().trim());
+        consultationFee=Double.parseDouble(feeField.getText().trim());
         
         //duration
         if(!FrontValidation.validateInteger(durationField.getText().trim()))
@@ -354,9 +369,93 @@ public class AddDoctorPanel extends javax.swing.JPanel {
         duration=Integer.parseInt(durationField.getText().trim());
         
         
+        //department
+        docDepName = String.valueOf(comboBoxDepartment.getSelectedItem());
+        if (comboBoxDepartment.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Please select a department.", "Missing Input", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        String selectedDepName = comboBoxDepartment.getSelectedItem().toString();
+        drDepartment = null;
+        for (Department d : DepartmentManager.getDepList()) {
+                if (d.getName().equals(selectedDepName)) {
+                    drDepartment = d;
+                    break;
+                }
+        }
         
+        
+        //start time
+        if (startComboBox.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Please select a start of shift.", "Missing Input", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        start = parseShiftTime(startComboBox.getSelectedItem().toString());
+        
+        
+        //end time
+        if (endComboBox.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Please select an end of shift.", "Missing Input", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        end = parseShiftTime(endComboBox.getSelectedItem().toString());
+        
+        
+        ArrayList<DayOfWeek> workingDaysList = new ArrayList<>();
+        if (monBox.isSelected()) workingDaysList.add(DayOfWeek.MONDAY);
+        if (tueBox.isSelected()) workingDaysList.add(DayOfWeek.TUESDAY);
+        if (wedBox.isSelected()) workingDaysList.add(DayOfWeek.WEDNESDAY);
+        if (thursBox.isSelected()) workingDaysList.add(DayOfWeek.THURSDAY);
+        if (friBox.isSelected()) workingDaysList.add(DayOfWeek.FRIDAY);
+        if (satBox.isSelected()) workingDaysList.add(DayOfWeek.SATURDAY);
+        if (sunBox.isSelected()) workingDaysList.add(DayOfWeek.SUNDAY);
+
+        if (workingDaysList.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please select at least one working day.", "Missing Schedule", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        int[] workingDaysArray = new int[workingDaysList.size()];
+        for (int i = 0; i < workingDaysList.size(); i++) {
+            workingDaysArray[i] = workingDaysList.get(i).getValue();
+        }
+        
+        int choice = JOptionPane.showConfirmDialog(this, "Are you sure you want to add this doctor?",
+                "Add Doctor", JOptionPane.YES_NO_OPTION);
+
+        if (choice == JOptionPane.YES_OPTION) {
+            WorkingSchedule schedule = new WorkingSchedule(workingDaysArray, start, end);
+
+            Doctor newDoctor = new DoctorBuilder()
+                    .setFirstName(drFirstName)
+                    .setLastName(drLastName)
+                    .setPhoneNum(drPhoneNum)
+                    .setDepartment(drDepartment)
+                    .setConsultationFee(consultationFee)
+                    .setAppointmentDuration(duration)
+                    .setWorkingSchedule(schedule)
+                    .setActive(true)
+                    .setSpecialty(drSpecialty)
+                    .build();
+
+            DoctorManager.getDoctorList().add(newDoctor);
+            DoctorFileManager.saveToFile();
+
+            JOptionPane.showMessageDialog(this, "Doctor added successfully.");
+        }
     }//GEN-LAST:event_addButtonActionPerformed
 
+    private LocalTime parseShiftTime(String timeStr) {
+        return switch (timeStr) {
+            case "7am" -> LocalTime.of(7, 0);
+            case "8am" -> LocalTime.of(8, 0);
+            case "9am" -> LocalTime.of(9, 0);
+            case "3pm" -> LocalTime.of(15, 0);
+            case "4pm" -> LocalTime.of(16, 0);
+            case "5pm" -> LocalTime.of(17, 0);
+            default -> LocalTime.of(9, 0);
+    };
+}
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addButton;
