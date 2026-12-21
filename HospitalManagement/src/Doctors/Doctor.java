@@ -9,8 +9,8 @@ import java.time.LocalTime;
  * @author HP
  */
 public class Doctor {
-    private final String doctorId;
-    private final String departmentName;
+    //private final String doctorId;
+    //private final String departmentName;
 
     private final String Id;
     private String firstName;
