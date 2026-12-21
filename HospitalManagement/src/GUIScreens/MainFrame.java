@@ -43,6 +43,9 @@ public class MainFrame extends javax.swing.JFrame {
 
         PharmacyPanel pharmacyPanel = new PharmacyPanel();
         contentPanel.add(pharmacyPanel, "Pharmacy");
+        
+        ConsultationPanel consultationPanel = new ConsultationPanel();
+        contentPanel.add(consultationPanel, "Consultation");
 
         applyRole();
     }
@@ -84,6 +87,7 @@ public class MainFrame extends javax.swing.JFrame {
         patientQueueToggleButton = new javax.swing.JToggleButton();
         billingToggleButton = new javax.swing.JToggleButton();
         pharmacyToggleButton = new javax.swing.JToggleButton();
+        consultationToggleButton = new javax.swing.JToggleButton();
         acessLevelLabel = new javax.swing.JLabel();
         logoutButton = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
@@ -160,6 +164,14 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyToggleButton.addActionListener(this::pharmacyToggleButtonActionPerformed);
         Sidebar.add(pharmacyToggleButton);
 
+        consultationToggleButton.setBackground(new java.awt.Color(15, 42, 67));
+        buttonGroup1.add(consultationToggleButton);
+        consultationToggleButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        consultationToggleButton.setForeground(new java.awt.Color(255, 255, 255));
+        consultationToggleButton.setText("Consultation");
+        consultationToggleButton.addActionListener(this::consultationToggleButtonActionPerformed);
+        Sidebar.add(consultationToggleButton);
+
         acessLevelLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         acessLevelLabel.setForeground(new java.awt.Color(255, 255, 255));
         acessLevelLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -230,6 +242,11 @@ public class MainFrame extends javax.swing.JFrame {
         ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Pharmacy");
     }//GEN-LAST:event_pharmacyToggleButtonActionPerformed
 
+    private void consultationToggleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_consultationToggleButtonActionPerformed
+        // TODO add your handling code here:
+        ((java.awt.CardLayout) contentPanel.getLayout()).show(contentPanel, "Consultation");
+    }//GEN-LAST:event_consultationToggleButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -261,6 +278,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JToggleButton appointmentsButton;
     private javax.swing.JToggleButton billingToggleButton;
     private javax.swing.ButtonGroup buttonGroup1;
+    private javax.swing.JToggleButton consultationToggleButton;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton logoutButton;
     private javax.swing.JToggleButton overviewButton;
