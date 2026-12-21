@@ -2,8 +2,8 @@ package Departments;
 
 // TEMP stand-in
 public class Department {
-    private final String departmentId;
-    private final String departmentName;
+    //private final String departmentId;
+    //private final String departmentName;
 
     private final String Id;
     private String name;

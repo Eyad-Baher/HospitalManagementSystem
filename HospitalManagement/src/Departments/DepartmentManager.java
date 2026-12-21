@@ -22,3 +22,92 @@ public class DepartmentManager {
         }
         return null;
     }
+    
+    public static ArrayList<Department> getDepList()
+    {
+        return DepartmentManager.depList;
+    }
+    
+    public void deleteDepartment(String Id)
+    {
+        boolean found = false;
+        Department toBeDeleted=null;
+        for(Department d: depList)
+        {
+            if(d.getId().equals(Id))
+            {
+                found=true;
+                toBeDeleted=d;
+                break;
+            }
+        }
+        
+        if(found==false)
+        {
+            //throw new DepartMentNotFoundException to be created later
+            return;
+        }
+        else
+        {
+            boolean inUse=false;
+            for(Doctor d: DoctorManager.getDoctorList())
+            {
+                if(d.getDepartment()!=null && d.getDepartment().getId()==toBeDeleted.getId())
+                {
+                    inUse=true;
+                    break;
+                }
+            }
+            
+            if(inUse==true)
+            {/*throw departmentInUse expception*/return;}
+            depList.remove(toBeDeleted);
+            //save to file
+            DepartmentFileManager.saveToFile();
+        }
+    }
+    
+    public static boolean addDepartment(String name)
+    {
+        if(name==null || name.trim().equals(""))
+            return false;
+        else
+        {
+            name=name.trim();
+            for(Department dep:depList)
+            {
+                if(name.equalsIgnoreCase(dep.getName()))
+                    return false;
+            }
+        }
+        
+        Department newDepartment = new Department(name );
+        depList.add(newDepartment);
+        DepartmentFileManager.saveToFile();
+        return true;
+    }
+    
+    public static void loadDepartment(String Id, String name){
+        
+        if(name==null || name.trim().equals(""))
+            return;
+        Department dep = new Department(Id, name);
+        depList.add(dep); 
+        
+    }
+    
+    public static Department searchByName(String name) {
+        if (name == null) {
+            return null;
+        }
+        String wanted = name.trim().replaceAll("\\s+", " ");
+        for (Department d : depList) {
+            String current = d.getName().trim().replaceAll("\\s+", " ");
+            if (current.equalsIgnoreCase(wanted)) {
+                return d;
+            }
+        }
+        return null;
+    }
+    
+}
