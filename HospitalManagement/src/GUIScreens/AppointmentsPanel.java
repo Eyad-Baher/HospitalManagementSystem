@@ -30,7 +30,8 @@ public class AppointmentsPanel extends javax.swing.JPanel {
     public AppointmentsPanel() {
         initComponents();
         patientIDLabelGenerated.setText("-");
-        loadDoctors();
+        //loadDoctors(); COMMENTED AND REPLACED BY NEXT LINE
+        DoctorFileManager.loadAll();
     }
 
     private void findPatient() {
@@ -196,8 +197,10 @@ public class AppointmentsPanel extends javax.swing.JPanel {
 
     private void departmentComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_departmentComboBoxActionPerformed
         // TODO add your handling code here:
-        if (!loading)
-            loadDoctors();
+        if (!loading){
+            //loadDoctors(); COMMENTED THIS AND REPLACED BY NEXT LINE
+            DoctorFileManager.loadAll();
+        }
     }//GEN-LAST:event_departmentComboBoxActionPerformed
 
     private void docotrComboBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_docotrComboBoxActionPerformed
@@ -242,7 +245,7 @@ public class AppointmentsPanel extends javax.swing.JPanel {
             w.dispose();      // closes the "Book Appointment" frame your viewer opens
     }//GEN-LAST:event_BookButtonActionPerformed
 
-    private void loadDoctors() {
+    /*private void loadDoctors() {
         loading = true;
         doctors.clear();
         docotrComboBox.removeAllItems();
@@ -253,7 +256,7 @@ public class AppointmentsPanel extends javax.swing.JPanel {
         }
         loading = false;
         loadSlots();
-    }
+    }*/ //COMMENTED THIS DUMMY METHOD
 
     private void loadSlots() {
         loading = true;
