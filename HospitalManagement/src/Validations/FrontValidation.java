@@ -95,5 +95,18 @@ public class FrontValidation {
             return false;
         }
     }
+    
+    public static boolean validateInteger(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            Integer.parseInt(input.trim());
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
 
 }
